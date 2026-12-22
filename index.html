@@ -141,7 +141,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 4
         <div><label for="pMonth">เดือนไทย (จันทรคติ)</label><select id="pMonth"></select></div>
         <div><label for="pYear">ปีนักษัตร (แบบไทย)</label><select id="pYear"></select></div>
       </div>
-      <p class="muted">* ระบบเติมเดือนไทยและปีนักษัตรให้อัตโนมัติแบบประมาณ หากทราบค่าที่แน่นอนแก้ไขได้เลย · ตามหลักไทย ถ้าเกิดก่อน 06:00 น. นับเป็นวันก่อนหน้า และวันพุธหลัง 18:00 น. นับเป็นราหู (พุธกลางคืน)</p>
+      <p class="muted">* ระบบคำนวณเดือนไทยจากข้างขึ้นข้างแรม และเปลี่ยนปีนักษัตรเมื่อขึ้น 1 ค่ำ เดือน 5 วันรอยต่อเดือนอาจคลาดจากปฏิทินหลวงราว 1 วัน หากทราบค่าที่แน่นอนแก้ไขได้เลย · ตามหลักไทย ถ้าเกิดก่อน 06:00 น. นับเป็นวันก่อนหน้า และวันพุธหลัง 18:00 น. นับเป็นราหู (พุธกลางคืน)</p>
       <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;color:var(--text);margin-top:12px">
         <input type="checkbox" id="consentChk" style="width:auto;margin-top:6px">
         <span>ยินยอมให้ส่งชื่อ วันเกิด เวลาเกิด ผลอ่านลายมือ และรูปฝ่ามือขนาดย่อ ไปเก็บใน Google Sheets ของผู้ดูแลเว็บ และให้ AI บนคลาวด์วิเคราะห์รูป (ไม่บังคับ ใช้งานได้ครบโดยไม่ต้องติ๊ก ยกเว้น AI อ่านเส้นลายมือ)</span>
@@ -550,6 +550,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ================= เลข 7 ตัว 9 ฐาน ================= */
   const PHOP = [['อัตตะ','ตัวตน สุขภาพ'],['หินะ','อุปสรรค ศัตรู'],['ธนัง','การเงิน รายได้'],['ปิตา','ผู้ใหญ่ เจ้านาย'],['มาตา','ญาติ บ้าน'],['โภคา','ทรัพย์สิน'],['มัชฌิมา','คู่ครอง หุ้นส่วน']];
+  const PHOP2 = ['ตะนุ','กดุมภะ','สหัชชะ','พันธุ','ปุตตะ','อริ','ปัตนิ'];
+  const PHOP3 = ['มรณะ','ศุภะ','กัมมะ','ลาภะ','พยายะ','ทาสา','ทาสี'];
   const row = s => Array.from({length:7}, (_, i) => mod(s - 1 + i, 7) + 1);
 
   function renderSeven(){
@@ -562,26 +564,34 @@ document.addEventListener('DOMContentLoaded', function () {
     const r4 = r1.map((v, i) => v + r2[i] + r3[i]);
     const calcChing = (prev) => prev.map(v => { let mod7 = v % 7; return mod7 === 0 ? 7 : mod7; });
     const r5 = calcChing(r4);
-    const r8 = r4.map(v => ((v * 3) % 7) + 1);
-    const powers = [6, 15, 8, 17, 19, 21, 10];
-    const r9 = r4.map(v => powers[(v - 1) % 7]);
+    const r6 = calcChing(r5.map(v => v * 2));
+    const r7 = calcChing(r6.map(v => v * 2));
+    // ฐาน 8: เริ่มจากตัวแรกของฐาน 5 เดินตามลำดับยามกลางวัน
+    const YAM = [1, 6, 4, 2, 7, 5, 3], y0 = YAM.indexOf(r5[0]);
+    const r8 = YAM.map((_, i) => YAM[(y0 + i) % 7]);
+    // ฐาน 9: ตัวท้าย = ท้ายฐาน 5 + ท้ายฐาน 8 แล้วเติมย้อนกลับตามลำดับของฐาน 7
+    const last9 = calcChing([r5[6] + r8[6]])[0], y7 = r7.indexOf(last9);
+    const r9 = r7.map((_, i) => r7[mod(y7 - (6 - i), 7)]);
 
     const allRows = [
       ['ฐานที่ 1 (วันเกิด)', r1, `วัน${DAYS[b.dow]}`],
       ['ฐานที่ 2 (เดือนเกิด)', r2, `เดือน${TMONTH[P.month - 1]}`],
       ['ฐานที่ 3 (ปีเกิด)', r3, `ปี${ANIMAL[P.year][0]}`],
       ['ฐานที่ 4 (ฐานรวม)', r4, 'ผลรวม วัน+เดือน+ปี'],
-      ['ฐานที่ 5–7 (เศษ 7)', r5, 'ฐานที่ 4 แปลงเศษ 7 ได้ค่าเดียวกันทั้งสามฐาน'],
-      ['ฐานที่ 8 (ฐานพระเคราะห์)', r8, 'เกณฑ์ดาวเสวยอายุ'],
-      ['ฐานที่ 9 (กำลังพระเคราะห์)', r9, 'พลังงานดาวประจำภพ']
+      ['ฐานที่ 5', r5, 'ฐาน 4 ลบ 7 จนไม่เกิน 7'],
+      ['ฐานที่ 6', r6, 'ฐาน 5 × 2 ลบ 7 จนไม่เกิน 7'],
+      ['ฐานที่ 7', r7, 'ฐาน 6 × 2 ลบ 7 จนไม่เกิน 7'],
+      ['ฐานที่ 8', r8, 'เดินตามยาม 1 6 4 2 7 5 3'],
+      ['ฐานที่ 9', r9, 'ท้ายฐาน 5 + ท้ายฐาน 8 เติมย้อนกลับ']
     ];
 
-    let h = `<div class="card"><div class="tbl-wrap"><table><tr><th>ฐาน / ภพ</th>${PHOP.map(p => `<th>${p[0]}</th>`).join('')}</tr>`;
+    let h = `<div class="card"><div class="tbl-wrap"><table><tr><th>ฐาน</th>${[1,2,3,4,5,6,7].map(n => `<th>${n}</th>`).join('')}</tr>`;
     allRows.forEach((r, idx) => {
-      const isBold = idx === 3 || idx === 5;
-      h += `<tr${isBold ? ' style="background:rgba(245,201,106,.05)"' : ''}><td><b>${r[0]}</b><br><span class="muted">${r[2]}</span></td>${r[1].map(v => `<td${isBold ? ' class="big" style="font-size:1.05rem"' : ''}>${v}</td>`).join('')}</tr>`;
+      const isBold = idx === 3;
+      const names = [PHOP.map(p => p[0]), PHOP2, PHOP3][idx];
+      h += `<tr${isBold ? ' style="background:rgba(245,201,106,.05)"' : ''}><td><b>${r[0]}</b><br><span class="muted">${r[2]}</span></td>${r[1].map((v, i) => `<td${isBold ? ' class="big" style="font-size:1.05rem"' : ''}>${v}${names ? `<br><span class="muted">${names[i]}</span>` : ''}</td>`).join('')}</tr>`;
     });
-    h += `</table></div><p class="muted" style="margin-top:12px">วิธีคำนวณฐานที่ 5–9 แต่ละตำราต่างกัน ผลนี้เป็นแบบย่อเพื่อความบันเทิง</p></div>`;
+    h += `</table></div><p class="muted" style="margin-top:12px">ฐานที่ 5–9 คำนวณตามตำราที่เผยแพร่ใน <a href="https://fortuneteller-chotirose.blogspot.com/p/blog-page_16.html" target="_blank" rel="noopener" style="color:var(--gold)">บล็อกเลขเจ็ดตัว ป้ารส</a> · บางสำนักคำนวณต่างกัน และทิศการเติมฐานที่ 9 ในตำราเขียนไม่ชัดเจน</p></div>`;
 
     h += `<div class="card"><h3>คำทำนายภพสำคัญ (จากฐานรวม)</h3>`;
     PHOP.forEach((p, i) => {
@@ -1404,14 +1414,44 @@ document.addEventListener('DOMContentLoaded', function () {
     if (ySel) ySel.innerHTML = ANIMAL.map((a, i) => `<option value="${i}">ปี${a[0]} (${a[1]})</option>`).join('');
     if (zSel) zSel.innerHTML = ZOD.map((z, i) => `<option value="${i}">${z[1]} ราศี${z[0]}</option>`).join('');
   }
+  // ดิถีจันทร์จากตำแหน่งจันทร์-อาทิตย์ ณ 6 โมงเช้าไทย: 1-15 ข้างขึ้น, 16-30 ข้างแรม (คลาดจากปฏิทินหลวงได้ราว 1 วัน)
+  function tithi(y, m, d){
+    const t = (Date.UTC(y, m - 1, d, -1) - Date.UTC(2000, 0, 1, 12)) / 864e5;
+    const s = x => Math.sin(x * Math.PI / 180);
+    const D = 297.8502 + 12.19074912 * t, M = 357.5291 + 0.98560028 * t, A = 134.9634 + 13.06499295 * t;
+    const e = D + 6.289*s(A) + 1.274*s(2*D - A) + 0.658*s(2*D) + 0.214*s(2*A) - 2.101*s(M) - 0.020*s(2*M);
+    return Math.floor(mod(e, 360) / 12) + 1;
+  }
+  // เพ็ญเดือน 12 (ลอยกระทง) อยู่ช่วง 31 ต.ค. – 28 พ.ย. คืนค่าเป็นลำดับวัน
+  function loyKrathong(y){
+    for (let i = 0; i < 30; i++){
+      const dt = new Date(Date.UTC(y, 9, 31 + i));
+      const n = tithi(y, dt.getUTCMonth() + 1, dt.getUTCDate());
+      if (n === 15 || n === 16) return dt / 864e5;
+    }
+    return Date.UTC(y, 10, 15) / 864e5;
+  }
+  // เดือนไทยและปีนักษัตร (เปลี่ยนปีเมื่อขึ้น 1 ค่ำ เดือน 5) ปีที่มี 13 เดือนถือเป็นเดือน 8 สองหน
+  function thaiLunar(y, m, d){
+    const full = Date.UTC(y, m - 1, d) / 864e5 + 15 - tithi(y, m, d);
+    let from = loyKrathong(y), to;
+    if (full < from - 10) { to = from; from = loyKrathong(y - 1); } else to = loyKrathong(y + 1);
+    const n = Math.round((to - from) / 29.5306), k = Math.round((full - from) / 29.5306);
+    const month = k === 0 ? 12 : (n === 13 && k > 8 ? k - 1 : k);
+    const oldYear = m <= 5 && (month < 5 || month === 12);
+    return { month, animal: mod((oldYear ? y - 1 : y) - 4, 12) };
+  }
   function autoFillLunar(){
-    const bIn = $('#pBirth');
+    const bIn = $('#pBirth'), tIn = $('#pTime');
     if (!bIn || !bIn.value) return;
-    const [y, m, d] = bIn.value.split('-').map(Number);
-    const mSel = $('#pMonth'), ySel = $('#pYear');
-    if (mSel) mSel.value = (m % 12) + 1;
-    const ty = (m < 4 || (m === 4 && d < 13)) ? y - 1 : y;
-    if (ySel) ySel.value = mod(ty - 4, 12);
+    let [y, m, d] = bIn.value.split('-').map(Number);
+    if (tIn && tIn.value && +tIn.value.split(':')[0] < 6) { // ก่อน 6 โมงเช้านับเป็นวันก่อนหน้า
+      const dt = new Date(Date.UTC(y, m - 1, d - 1));
+      y = dt.getUTCFullYear(); m = dt.getUTCMonth() + 1; d = dt.getUTCDate();
+    }
+    const r = thaiLunar(y, m, d), mSel = $('#pMonth'), ySel = $('#pYear');
+    if (mSel) mSel.value = r.month;
+    if (ySel) ySel.value = r.animal;
   }
 
   function renderProfileHistory(){
@@ -1549,6 +1589,7 @@ document.addEventListener('DOMContentLoaded', function () {
     saveGasConfig();
   });
   on('#pBirth', 'change', autoFillLunar);
+  on('#pTime', 'change', autoFillLunar);
   on('#zSel', 'change', renderDaily);
   on('#tBtn', 'click', drawTarot);
   on('#dBtn', 'click', readDream);
