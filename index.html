@@ -29,11 +29,6 @@ header p{margin:4px 0 0;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;background:#ffd27a;display:inline-block}
 .dot.ok{background:#7ee2a8;box-shadow:0 0 8px #7ee2a8}
 .dot.off{background:#ff8a8a}
-nav{position:sticky;top:0;z-index:10;display:flex;gap:8px;overflow-x:auto;padding:12px 16px;background:rgba(13,8,32,.92);border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
-nav::-webkit-scrollbar{display:none}
-nav button{flex:0 0 auto;font-family:'Prompt',sans-serif;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 14px;border-radius:999px;cursor:pointer;font-size:.95rem;transition:.2s;touch-action:manipulation}
-nav button:hover{border-color:var(--gold)}
-nav button.active{background:linear-gradient(135deg,var(--gold),#e09a3e);color:#2a1650;border-color:transparent;font-weight:600}
 main{max-width:960px;margin:0 auto;padding:20px 16px 40px}
 section{display:none;animation:fade .35s}
 section.active{display:block}
@@ -101,66 +96,135 @@ th{background:rgba(245,201,106,.12);color:var(--gold);font-family:'Prompt',sans-
 .hist-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .err-bar{position:fixed;bottom:0;left:0;right:0;background:#b71c1c;color:#fff;padding:10px 14px;font-size:.9rem;z-index:99}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 40px;border-top:1px solid var(--line)}
+
+/* ─── UI: เปิดเท่าที่จำเป็น ─── */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{padding:18px 16px 4px}
+html{color-scheme:dark;overflow-anchor:none}
+main section{scroll-margin-top:140px}
+:focus-visible{outline:3px solid #8ab4ff!important;outline-offset:2px}
+.btn{min-height:46px}.btn.small{min-height:44px}
+label.btn{display:inline-flex;align-items:center}
+input,select,textarea{font-size:16px;min-height:46px}
+input[type=checkbox]{min-height:22px;width:22px!important;height:22px;flex:0 0 22px;accent-color:#f5c96a}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);max-width:640px;margin:0 auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(18,10,42,.97);border-top:1px solid var(--line)}
+.dock button{font:inherit;font-size:.82rem;background:none;border:0;color:var(--muted);min-height:56px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:manipulation}
+.dock button span{font-size:1.35rem;line-height:1.3}
+.dock button.active{color:var(--gold);background:rgba(245,201,106,.12);font-weight:600}
+.sheet{border:1px solid var(--line);background:#1a1038;color:var(--text);border-radius:20px;padding:16px;width:min(520px,100%);max-width:100%;max-height:86vh;overflow:auto}
+.sheet::backdrop{background:rgba(5,2,15,.65)}
+.sheet h2{margin:0 0 10px;font-size:1.15rem}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#tabs button{font:inherit;text-align:left;min-height:60px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;touch-action:manipulation}
+#tabs button small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
+#tabs button.active{border-color:var(--gold);background:rgba(245,201,106,.12)}
+@media(max-width:700px){.sheet{margin:auto auto 0;border-radius:20px 20px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;color:var(--text)}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .2s}
+details[open]>summary::after{transform:rotate(180deg)}
+details.card{padding-block:8px}details.card[open]{padding-bottom:18px}
+.adv{border-top:1px solid var(--line);margin-top:12px}
+.check{display:flex;align-items:flex-start;gap:10px;color:var(--text);cursor:pointer;margin:4px 0 12px}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.who b{font-size:1.1rem}
+.who .btn{margin:0 0 0 auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.chips button{font:inherit;font-size:.95rem;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid rgba(245,201,106,.45);background:rgba(245,201,106,.08);color:var(--text);cursor:pointer;touch-action:manipulation}
+.chips button:hover{border-color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:.2s;background:#f4ecff;color:#231347;border-radius:12px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;min-height:48px;z-index:60;max-width:calc(100vw - 24px)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{font:inherit;font-weight:600;border:0;background:none;color:#6a2fc4;min-height:40px;padding:0 10px;cursor:pointer}
+.keys{display:none}
+@media(hover:hover) and (pointer:fine){.keys{display:block}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <header>
   <h1>✨ โหราจักรวาล ✨</h1>
-  <p>ดูดวงครบทุกศาสตร์ ไทย · ตะวันตก · จีน · AI หัตถศาสตร์</p>
-  <div class="cloud-pill" data-goto="sync" title="คลิกเพื่อดูการตั้งค่า Hybrid Cloud">
+  <div class="cloud-pill" id="cloudPill" data-goto="sync" title="เปิดการตั้งค่า" hidden>
     <span class="dot" id="cloudDot"></span>
-    <span id="cloudStatusText">Hybrid Cloud: กำลังเชื่อมต่อ...</span>
+    <span id="cloudStatusText">กำลังเชื่อมต่อ…</span>
   </div>
 </header>
 
-<nav id="tabs">
-  <button type="button" data-tab="home" class="active">🏠 หน้าแรก</button>
-  <button type="button" data-tab="seven">🔢 เลข 7 ตัว 9 ฐาน</button>
-  <button type="button" data-tab="taksa">🪐 ทักษา & ชื่อ</button>
-  <button type="button" data-tab="zodiac">♈ 12 ราศี</button>
-  <button type="button" data-tab="num">🔮 เลขศาสตร์</button>
-  <button type="button" data-tab="chinese">🐉 นักษัตรจีน</button>
-  <button type="button" data-tab="tarot">🃏 ไพ่ทาโรต์</button>
-  <button type="button" data-tab="dream">🌙 ทำนายฝัน</button>
-  <button type="button" data-tab="palm">✋ AI ดูลายมือ</button>
-  <button type="button" data-tab="share">📤 แชร์ดวง</button>
-  <button type="button" data-tab="sync">☁️ ระบบ Hybrid</button>
-</nav>
+<dialog class="sheet" id="menuSheet" aria-label="เมนูทั้งหมด">
+  <h2>อยากดูเรื่องไหน</h2>
+  <nav id="tabs">
+    <button type="button" data-tab="home" class="active">🏠 วันนี้<small>สีมงคลและดวงรายวัน</small></button>
+    <button type="button" data-tab="tarot">🃏 ไพ่ทาโรต์<small>ถามแล้วเปิดไพ่ 3 ใบ</small></button>
+    <button type="button" data-tab="dream">🌙 ทำนายฝัน<small>เล่าฝัน แล้วดูความหมาย</small></button>
+    <button type="button" data-tab="palm">✋ ลายมือ<small>ถ่ายรูปฝ่ามือ</small></button>
+    <button type="button" data-tab="seven">🔢 พื้นดวง<small>เลข 7 ตัว 9 ฐาน</small></button>
+    <button type="button" data-tab="taksa">🪐 ตรวจชื่อ<small>อักษรดีและควรเลี่ยง</small></button>
+    <button type="button" data-tab="zodiac">♈ ราศี<small>นิสัยและดวงรายวัน</small></button>
+    <button type="button" data-tab="num">🔮 เลขชีวิต<small>จากวันเดือนปีเกิด</small></button>
+    <button type="button" data-tab="chinese">🐉 ปีชง<small>ปีนักษัตรจีน</small></button>
+    <button type="button" data-tab="share">📤 แชร์ดวง<small>ทำเป็นรูปส่งเพื่อน</small></button>
+    <button type="button" data-tab="sync">⚙️ ตั้งค่า<small>คลาวด์และความเป็นส่วนตัว</small></button>
+  </nav>
+  <p class="muted keys">คีย์ลัด: 1–4 สลับหน้า · M เปิดเมนู · Esc ปิด</p>
+</dialog>
+<div class="dock" id="dock" role="navigation" aria-label="เมนูหลัก">
+  <button type="button" data-goto="home"><span>🏠</span>วันนี้</button>
+  <button type="button" data-goto="tarot"><span>🃏</span>ไพ่</button>
+  <button type="button" data-goto="dream"><span>🌙</span>ฝัน</button>
+  <button type="button" data-goto="palm"><span>✋</span>ลายมือ</button>
+  <button type="button" id="menuBtn" aria-haspopup="dialog"><span>☰</span>ทั้งหมด</button>
+</div>
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="toastUndo" hidden>เลิกทำ</button></div>
 
 <main>
   <section id="home" class="active">
     <div class="card" id="todayCard"><p class="muted">กำลังโหลด...</p></div>
-    <div class="card">
-      <h2>ข้อมูลวันเกิดของคุณ</h2>
-      <p class="muted">คำนวณในเครื่องของคุณ ข้อมูลจะไม่ถูกส่งออกไปไหน เว้นแต่คุณจะยินยอมด้านล่าง</p>
+    <div class="card" id="whoCard" hidden>
+      <div class="who"><span>👤</span><div><b id="whoName"></b><div class="muted" id="whoSub"></div></div>
+        <button type="button" class="btn ghost small" id="editBtn">แก้ไข / เปลี่ยนคน</button></div>
+    </div>
+    <div class="card" id="nextCard" hidden>
+      <h3 style="margin-top:0">ดูต่อเรื่องไหนดี</h3>
+      <div class="chips" id="nextChips"></div>
+    </div>
+    <div class="card" id="formCard">
+      <h2>ใส่วันเกิด แล้วดูดวงได้เลย</h2>
       <div class="grid">
-        <div><label for="pName">ชื่อ (ใช้ตรวจอักษรกาลกิณี)</label><input id="pName" placeholder="เช่น สมชาย"></div>
-        <div><label for="pBirth">วันเกิด (ค.ศ.)</label><input type="date" id="pBirth"></div>
-        <div><label for="pTime">เวลาเกิด (ถ้าทราบ)</label><input type="time" id="pTime"></div>
-        <div><label for="pMonth">เดือนไทย (จันทรคติ)</label><select id="pMonth"></select></div>
-        <div><label for="pYear">ปีนักษัตร (แบบไทย)</label><select id="pYear"></select></div>
+        <div><label for="pBirth">วันเกิด (ปี ค.ศ.)</label><input type="date" id="pBirth" min="1900-01-01"></div>
+        <div><label for="pName">ชื่อ (ไม่ใส่ก็ได้)</label><input id="pName" placeholder="เช่น สมชาย" autocomplete="given-name"></div>
       </div>
-      <p class="muted">* ระบบคำนวณเดือนไทยจากข้างขึ้นข้างแรม และเปลี่ยนปีนักษัตรเมื่อขึ้น 1 ค่ำ เดือน 5 วันรอยต่อเดือนอาจคลาดจากปฏิทินหลวงราว 1 วัน หากทราบค่าที่แน่นอนแก้ไขได้เลย · ตามหลักไทย ถ้าเกิดก่อน 06:00 น. นับเป็นวันก่อนหน้า และวันพุธหลัง 18:00 น. นับเป็นราหู (พุธกลางคืน)</p>
-      <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;color:var(--text);margin-top:12px">
-        <input type="checkbox" id="consentChk" style="width:auto;margin-top:6px">
-        <span>ยินยอมให้ส่งชื่อ วันเกิด เวลาเกิด ผลอ่านลายมือ และรูปฝ่ามือขนาดย่อ ไปเก็บใน Google Sheets ของผู้ดูแลเว็บ และให้ AI บนคลาวด์วิเคราะห์รูป (ไม่บังคับ ใช้งานได้ครบโดยไม่ต้องติ๊ก ยกเว้น AI อ่านเส้นลายมือ)</span>
-      </label>
+      <details class="adv" id="advBox">
+        <summary><span>เวลาเกิดและปฏิทินไทย <span class="muted" id="advSum">· ไม่ทราบข้ามได้</span></span></summary>
+        <div class="grid">
+          <div><label for="pTime">เวลาเกิด</label><input type="time" id="pTime"></div>
+          <div><label for="pMonth">เดือนไทย</label><select id="pMonth"></select></div>
+          <div><label for="pYear">ปีนักษัตรไทย</label><select id="pYear"></select></div>
+        </div>
+        <p class="muted">เดือนและปีคำนวณให้จากวันเกิด แก้ได้ถ้าไม่ตรง ช่วงรอยต่อเดือนอาจคลาดราว 1 วัน · เกิดก่อน 6 โมงเช้านับเป็นวันก่อนหน้า · เกิดคืนวันพุธตั้งแต่ 18:00 น. ถึงก่อน 6 โมงเช้า นับเป็นราหู</p>
+      </details>
+      <details class="adv" id="cloudBox">
+        <summary><span>ให้ AI อ่านลายมือ และเก็บสำรอง <span class="muted">· ไม่บังคับ</span></span></summary>
+        <label class="check">
+          <input type="checkbox" id="consentChk">
+          <span>ยินยอมให้ส่งชื่อ วันเกิด เวลาเกิด ผลอ่านลายมือ และรูปฝ่ามือขนาดย่อ ไปเก็บใน Google Sheets ของผู้ดูแลเว็บ และให้ AI บนคลาวด์ดูรูป</span>
+        </label>
+      </details>
       <div class="btn-row">
-        <button type="button" class="btn" id="saveBtn">บันทึกและดูดวง</button>
-        <button type="button" class="btn ghost" id="clearBtn">ล้างข้อมูล</button>
+        <button type="button" class="btn" id="saveBtn" style="flex:1 1 180px">ดูดวงของฉัน</button>
+        <button type="button" class="btn ghost" id="clearBtn">ล้าง</button>
       </div>
+      <p class="muted" style="margin:10px 0 0">🔒 ข้อมูลอยู่ในเครื่องนี้ ไม่ส่งไปไหน เว้นแต่คุณยินยอมไว้ด้านบน</p>
       <div class="msg" id="formMsg"></div>
 
       <div id="profileHistoryWrap" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px" hidden>
-        <span class="muted">📂 สลับดูดวงจากประวัติในเครื่อง (Local Cache):</span>
+        <span class="muted">เคยดูไว้ แตะเพื่อเปิด:</span>
         <div class="hist-list" id="profileHistoryList"></div>
       </div>
     </div>
   </section>
 
-  <section id="seven"><h2>เลข 7 ตัว 9 ฐาน</h2><div id="sevenOut"></div></section>
-  <section id="taksa"><h2>ทักษาปกรณ์ & ตรวจชื่อ</h2><div id="taksaOut"></div></section>
+  <section id="seven"><h2>พื้นดวงของคุณ</h2><div id="sevenOut"></div></section>
+  <section id="taksa"><h2>ชื่อนี้เหมาะกับคุณไหม</h2><div id="taksaOut"></div></section>
 
   <section id="zodiac">
     <h2>12 ราศี</h2>
@@ -172,15 +236,19 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 4
     </div>
   </section>
 
-  <section id="num"><h2>เลขศาสตร์ (Numerology)</h2><div id="numOut"></div></section>
+  <section id="num"><h2>เลขชีวิต</h2><div id="numOut"></div></section>
   <section id="chinese"><h2>นักษัตรจีน & ปีชง</h2><div id="chineseOut"></div></section>
 
   <section id="tarot">
-    <h2>ไพ่ทาโรต์ 3 ใบ</h2>
+    <h2>ถามไพ่ 3 ใบ</h2>
     <div class="card">
-      <label for="tQ">ตั้งคำถามในใจ (ไม่บังคับ)</label>
+      <b>แตะเรื่องที่อยากรู้ แล้วไพ่จะเปิดให้เลย</b>
+      <div class="chips" data-fill="tQ">
+        <button type="button">งานจะไปได้ดีไหม</button><button type="button">การเงินช่วงนี้</button><button type="button">ความรักเป็นยังไง</button><button type="button">ควรระวังเรื่องอะไร</button>
+      </div>
+      <label for="tQ" style="margin-top:12px">หรือถามเอง (เว้นว่างได้)</label>
       <input id="tQ" placeholder="เช่น งานใหม่จะไปได้ดีไหม">
-      <button type="button" class="btn" id="tBtn">สับไพ่และเปิดไพ่</button>
+      <button type="button" class="btn" id="tBtn">เปิดไพ่</button>
     </div>
     <div id="tarotOut"></div>
   </section>
@@ -188,27 +256,28 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 4
   <section id="dream">
     <h2>ทำนายฝัน</h2>
     <div class="card">
-      <label for="dText">เล่าความฝันของคุณ</label>
+      <b>ฝันเห็นอะไร แตะได้หลายอย่าง</b>
+      <div class="chips" data-dream>
+        <button type="button">งู</button><button type="button">ฟันหลุด</button><button type="button">น้ำ</button><button type="button">คนตาย</button><button type="button">ไฟไหม้</button><button type="button">พระ</button><button type="button">แฟนเก่า</button><button type="button">ถูกไล่ตาม</button>
+      </div>
+      <label for="dText" style="margin-top:12px">หรือเล่าเป็นประโยค</label>
       <textarea id="dText" placeholder="เช่น ฝันว่างูสีเขียวรัดตัว แล้วฟันหลุด"></textarea>
-      <button type="button" class="btn" id="dBtn">ทำนายฝัน</button>
+      <div class="btn-row"><button type="button" class="btn" id="dBtn">ดูความหมาย</button><button type="button" class="btn ghost" id="dUndo">↶ ย้อนกลับ</button></div>
     </div>
     <div id="dreamOut"></div>
   </section>
 
   <section id="palm">
-    <h2>AI สแกนและวิเคราะห์ลายมืออัตโนมัติ (Hybrid AI)</h2>
+    <h2>ดูลายมือ</h2>
 
     <div class="card">
-      <span class="ai-badge">✨ Strict 5-Finger Lock + True Left/Right Hand Detection</span>
-      <h3>1. สแกนฝ่ามือด้วยกล้อง (แยกมือซ้าย-ขวา และถ่ายอัตโนมัติเมื่อมือนิ่งสนิท)</h3>
-      <p class="muted">หงายฝ่ามือเข้าหากล้องและกางนิ้วทั้ง 5 ให้ครบในกรอบ ค้างไว้นิ่งๆ 3 วินาที ระบบจะแยกข้างมือซ้าย/ขวาให้อัตโนมัติและลั่นชัตเตอร์เมื่อภาพชัดเท่านั้น</p>
+      <h3 style="margin-top:0">1. ถ่ายรูปฝ่ามือ</h3>
+      <p class="muted">หงายมือ กางนิ้วให้ครบในกรอบ แล้วถือนิ่งๆ 3 วินาที ระบบถ่ายให้เอง</p>
       <div class="btn-row">
-        <button type="button" class="btn" id="camBtn">📷 เปิดกล้อง AI สแกนมือ</button>
-        <label for="fileGallery" class="btn ghost">🖼️ เลือกรูปจากอัลบั้ม</label>
-        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin:0">
-          <input type="checkbox" id="autoShotChk" checked style="width:auto"> ถ่ายอัตโนมัติเมื่อกางครบ 5 นิ้วและนิ่งสนิท
-        </label>
+        <button type="button" class="btn" id="camBtn">📷 ถ่ายฝ่ามือ</button>
+        <label for="fileGallery" class="btn ghost">🖼️ เลือกรูป</label>
       </div>
+      <details><summary class="muted">ตัวเลือกกล้อง</summary><label class="check"><input type="checkbox" id="autoShotChk" checked> <span>ถ่ายให้อัตโนมัติเมื่อมือนิ่ง</span></label></details>
       <input type="file" id="fileGallery" accept="image/*" hidden>
       <input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
       <div class="msg muted" id="camMsg"></div>
@@ -242,7 +311,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 4
     </div>
 
     <div class="card">
-      <h3>2. แผนผังเส้นลายมือและผลการวิเคราะห์จาก AI</h3>
+      <h3>2. เลือกเส้นให้ตรงกับมือคุณ</h3>
       <svg class="palm-svg" viewBox="0 0 200 240" aria-label="แผนผังเส้นลายมือ">
         <g fill="#241544" stroke="#a99fc9" stroke-width="2">
           <rect x="6" y="118" width="28" height="78" rx="14" transform="rotate(-38 20 157)"/>
@@ -266,7 +335,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 4
 
       <div class="grid">
         <div>
-          <label for="pm_hand">มือที่ใช้ดู (AI ตรวจจับและเลือกให้อัตโนมัติ)</label>
+          <label for="pm_hand">มือข้างที่ดู (เลือกให้จากรูป แก้ได้)</label>
           <select id="pm_hand">
             <option value="R">มือขวา — สิ่งที่สร้างขึ้นเองในปัจจุบัน</option>
             <option value="L">มือซ้าย — พื้นดวงที่ติดตัวมาแต่กำเนิด</option>
@@ -275,7 +344,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 4
       </div>
       <div class="grid" id="palmForm" style="margin-top:14px"></div>
       <p class="muted">* ระบบตรวจข้างมือและรูปทรงมือจากรูปให้ ส่วนเส้นลายมือให้เลือกเอง หรือเปิด Cloud AI (ต้องยินยอมส่งรูปที่หน้าแรก) เพื่อให้ AI อ่านให้</p>
-      <button type="button" class="btn" id="palmBtn">🔮 อ่านคำทำนาย</button>
+      <button type="button" class="btn" id="palmBtn">🔮 ดูคำทำนาย</button>
     </div>
     <div id="palmOut"></div>
   </section>
@@ -306,28 +375,30 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 4
   </section>
 
   <section id="sync">
-    <h2>☁️ ตั้งค่าระบบ Hybrid (GitHub Pages + Google Apps Script)</h2>
+    <h2>⚙️ ตั้งค่า</h2>
     <div class="card">
-      <p class="muted">ปิดไว้เป็นค่าเริ่มต้น เมื่อเปิด ข้อมูลที่กรอกและรูปฝ่ามือขนาดย่อจะถูกส่งไปยัง URL ด้านล่าง ปิดได้ทุกเมื่อ แต่ข้อมูลที่ส่งไปแล้วต้องแจ้งผู้ดูแลเว็บให้ลบ</p>
+      <p class="muted">ปิดไว้เป็นค่าเริ่มต้น เมื่อเปิด ข้อมูลที่กรอกและรูปฝ่ามือขนาดย่อจะถูกส่งไปเก็บที่ Google Sheets ของผู้ดูแลเว็บ ปิดได้ทุกเมื่อ แต่ข้อมูลที่ส่งไปแล้วต้องแจ้งผู้ดูแลเว็บให้ลบ</p>
       <div style="margin-bottom:12px">
         <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text)">
           <input type="checkbox" id="enableCloudChk" style="width:auto">
-          <b>เปิดใช้งานโหมด Hybrid Cloud Sync (ซิงค์ข้อมูลและใช้ Gemini Vision หลังบ้าน)</b>
+          <b>เก็บสำรองบนคลาวด์ และให้ AI อ่านลายมือ</b>
         </label>
       </div>
+      <details class="adv"><summary>สำหรับผู้ดูแลเว็บ</summary>
       <label for="gasUrlInput">Google Apps Script Web App URL</label>
       <input id="gasUrlInput" placeholder="https://script.google.com/macros/s/xxxxxx/exec">
       <div class="btn-row">
-        <button type="button" class="btn" id="saveGasBtn">🔄 ทดสอบและบันทึกการเชื่อมต่อ</button>
+        <button type="button" class="btn" id="saveGasBtn">บันทึกและทดสอบ</button>
         <button type="button" class="btn ghost small" id="resetGasBtn">คืนค่า URL เริ่มต้น</button>
       </div>
+      </details>
       <div class="msg" id="gasMsg"></div>
     </div>
   </section>
 </main>
 
 <footer>
-  © โหราจักรวาล · ระบบ Hybrid (On-Device AI + Google Cloud Sync)<br>
+  © โหราจักรวาล<br>
   เนื้อหาเพื่อความบันเทิงและเป็นแนวทางเท่านั้น ไม่ควรใช้แทนคำแนะนำทางการแพทย์ การเงิน หรือกฎหมาย
 </footer>
 
@@ -364,6 +435,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function setCloudConsent(on) {
     CLOUD_ENABLED = !!on;
     try { store.setItem(CLOUD_ON_KEY, CLOUD_ENABLED ? '1' : '0'); } catch (e) {}
+    const pill = $('#cloudPill'); if (pill) pill.hidden = !CLOUD_ENABLED;
     ['#consentChk', '#enableCloudChk'].forEach(s => { const el = $(s); if (el) el.checked = CLOUD_ENABLED; });
   }
 
@@ -391,7 +463,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   async function postToGAS(payload) {
     if (!CLOUD_ENABLED || !GAS_URL) return null;
-    setCloudBadge('wait', 'Hybrid Cloud: กำลังซิงค์...');
+    setCloudBadge('wait', 'กำลังเก็บสำรอง…');
     try {
       const res = await fetch(GAS_URL, {
         method: 'POST',
@@ -401,30 +473,30 @@ document.addEventListener('DOMContentLoaded', function () {
       });
       const data = await res.json();
       if (!data || data.status === 'error') throw new Error('GAS error');
-      setCloudBadge('ok', 'Hybrid Cloud: ซิงค์สำเร็จ');
+      setCloudBadge('ok', 'เก็บสำรองแล้ว');
       return data;
     } catch (err) {
       // ไม่ส่งซ้ำ เพราะคำขอแรกอาจบันทึกไปแล้ว (จะเกิดแถวซ้ำใน Sheets)
-      setCloudBadge('off', 'Hybrid Cloud: ยืนยันการซิงค์ไม่ได้');
+      setCloudBadge('off', 'เก็บสำรองไม่สำเร็จ');
       return null;
     }
   }
 
   async function pingCloud() {
     if (!CLOUD_ENABLED || !GAS_URL) {
-      setCloudBadge('off', 'โหมด Local (ปิด Cloud Sync)');
+      setCloudBadge('off', 'ไม่ใช้คลาวด์');
       return;
     }
-    setCloudBadge('wait', 'Hybrid Cloud: กำลังตรวจสอบ...');
+    setCloudBadge('wait', 'กำลังเชื่อมต่อคลาวด์…');
     try {
       const res = await fetch(GAS_URL + '?action=ping', { method: 'GET', redirect: 'follow' });
       const data = await res.json();
       if (data && data.status === 'ok') {
-        setCloudBadge('ok', 'Hybrid Cloud: ออนไลน์พร้อมซิงค์');
+        setCloudBadge('ok', 'คลาวด์พร้อมใช้');
         return true;
       }
     } catch (e) {}
-    setCloudBadge('off', 'Hybrid Cloud: เชื่อมต่อไม่ได้');
+    setCloudBadge('off', 'เชื่อมต่อคลาวด์ไม่ได้');
     return false;
   }
 
@@ -533,18 +605,18 @@ document.addEventListener('DOMContentLoaded', function () {
   function renderToday(){
     const now = new Date(), dw = now.getDay(), ring = taksaRing(DAY2T[dw]);
     const g = k => ring.find(r => r.n === k).pl;
-    let h = `<h2>ดวงวันนี้ · วัน${DAYS[dw]}ที่ ${now.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</h2>
-    <div class="grid">
-      <div><b>สีเสริมการงาน (เดช)</b><br>${sw(g('เดช'))}</div>
-      <div><b>สีเสริมการเงิน (ศรี)</b><br>${sw(g('ศรี'))}</div>
-      <div><b>สีผู้ใหญ่เมตตา (มนตรี)</b><br>${sw(g('มนตรี'))}</div>
-      <div><b>สีควรเลี่ยง (กาลกิณี)</b><br><span class="bad">${sw(g('กาลกิณี'))}</span></div>
+    let h = `<h2>วันนี้ · วัน${DAYS[dw]}ที่ ${now.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</h2>
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div><b>งาน ใส่สี</b><br>${sw(g('เดช'))}</div>
+      <div><b>เงิน ใส่สี</b><br>${sw(g('ศรี'))}</div>
+      <div><b>เข้าหาผู้ใหญ่ ใส่สี</b><br>${sw(g('มนตรี'))}</div>
+      <div><b>วันนี้เลี่ยงสี</b><br><span class="bad">${sw(g('กาลกิณี'))}</span></div>
     </div>`;
     if (P){
       const b = info(P), zi = sign(b.m, b.d, SID);
       h += `<h3>ดวงวันนี้ของ${P.name ? 'คุณ' + esc(P.name) : 'คุณ'} · ${ZOD[zi][1]} ราศี${ZOD[zi][0]}</h3>` + dailyHTML(zi)
         + `<div class="btn-row" style="margin-top:16px"><button type="button" class="btn small" data-goto="share">📤 สร้างการ์ดแชร์ดวงวันนี้</button></div>`;
-    } else h += `<p class="muted" style="margin-top:12px">กรอกวันเกิดด้านล่างเพื่อดูดวงส่วนตัวของคุณ</p>`;
+    } else h += `<p class="muted" style="margin-top:12px">ใส่วันเกิดด้านบน เพื่อดูดวงของคุณโดยเฉพาะ</p>`;
     const el = $('#todayCard'); if(el) el.innerHTML = h;
   }
 
@@ -585,15 +657,16 @@ document.addEventListener('DOMContentLoaded', function () {
       ['ฐานที่ 9', r9, 'ท้ายฐาน 5 + ท้ายฐาน 8 เติมย้อนกลับ']
     ];
 
-    let h = `<div class="card"><div class="tbl-wrap"><table><tr><th>ฐาน</th>${[1,2,3,4,5,6,7].map(n => `<th>${n}</th>`).join('')}</tr>`;
+    let h = `<details class="card"><summary>ดูตารางเลข 7 ตัว 9 ฐาน</summary><div class="tbl-wrap"><table><tr><th>ฐาน</th>${[1,2,3,4,5,6,7].map(n => `<th>${n}</th>`).join('')}</tr>`;
     allRows.forEach((r, idx) => {
       const isBold = idx === 3;
       const names = [PHOP.map(p => p[0]), PHOP2, PHOP3][idx];
       h += `<tr${isBold ? ' style="background:rgba(245,201,106,.05)"' : ''}><td><b>${r[0]}</b><br><span class="muted">${r[2]}</span></td>${r[1].map((v, i) => `<td${isBold ? ' class="big" style="font-size:1.05rem"' : ''}>${v}${names ? `<br><span class="muted">${names[i]}</span>` : ''}</td>`).join('')}</tr>`;
     });
-    h += `</table></div><p class="muted" style="margin-top:12px">ฐานที่ 5–9 คำนวณตามตำราที่เผยแพร่ใน <a href="https://fortuneteller-chotirose.blogspot.com/p/blog-page_16.html" target="_blank" rel="noopener" style="color:var(--gold)">บล็อกเลขเจ็ดตัว ป้ารส</a> · บางสำนักคำนวณต่างกัน และทิศการเติมฐานที่ 9 ในตำราเขียนไม่ชัดเจน</p></div>`;
+    h += `</table></div><p class="muted" style="margin-top:12px">ฐานที่ 5–9 คำนวณตามตำราที่เผยแพร่ใน <a href="https://fortuneteller-chotirose.blogspot.com/p/blog-page_16.html" target="_blank" rel="noopener" style="color:var(--gold)">บล็อกเลขเจ็ดตัว ป้ารส</a> · บางสำนักคำนวณต่างกัน และทิศการเติมฐานที่ 9 ในตำราเขียนไม่ชัดเจน</p></details>`;
+    const tableHTML = h; h = '';
 
-    h += `<div class="card"><h3>คำทำนายภพสำคัญ (จากฐานรวม)</h3>`;
+    h += `<div class="card"><h3 style="margin-top:0">จุดเด่นและเรื่องที่ควรใส่ใจ</h3>`;
     PHOP.forEach((p, i) => {
       const v = r4[i], lv = v >= 15 ? 2 : v >= 10 ? 1 : 0;
       let cls, txt;
@@ -606,7 +679,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       h += `<p><b>${p[0]}</b> <span class="pill">ผลรวม ${v}</span> <span class="${cls}">${txt}</span></p>`;
     });
-    out.innerHTML = h + '</div>';
+    out.innerHTML = h + '</div>' + tableHTML;
   }
 
   /* ================= ทักษา & ชื่อ ================= */
@@ -614,15 +687,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const out = $('#taksaOut'); if(!out) return;
     if (!P) { out.innerHTML = need(); return; }
     const b = info(P), ring = taksaRing(b.t), born = TAKSA[b.t];
-    let h = `<div class="card"><div class="muted">คุณเกิดวัน</div><div class="big">${born.n}</div>
+    let h = `<details class="card"><summary>ดูตารางทักษา · เกิดวัน${born.n}</summary>
     <p>สีประจำวันเกิด: ${sw(born)}</p><div class="tbl-wrap"><table>
     <tr><th>ตำแหน่ง</th><th>ดาว</th><th>สี</th><th>อักษร</th><th>ความหมาย</th></tr>`;
     ring.forEach(r => { h += `<tr${r.n === 'กาลกิณี' ? ' class="bad"' : ''}><td>${r.n}</td><td>${r.pl.n}</td><td>${sw(r.pl)}</td><td>${r.pl.L}</td><td style="text-align:left">${r.m}</td></tr>`; });
-    h += `</table></div></div>
-    <div class="card"><h3>ตรวจอักษรกาลกิณีในชื่อ</h3>
+    h += `</table></div></details>`;
+    out.innerHTML = `<div class="card"><label for="nameChk">ชื่อหรือนามสกุลที่อยากตรวจ</label>
     <input id="nameChk" value="${esc(P.name || '')}" placeholder="พิมพ์ชื่อหรือนามสกุล">
-    <button type="button" class="btn" id="nameBtn">ตรวจชื่อ</button><div id="nameOut" style="margin-top:10px"></div></div>`;
-    out.innerHTML = h;
+    <button type="button" class="btn" id="nameBtn">ตรวจชื่อ</button><div id="nameOut" style="margin-top:10px"></div></div>` + h;
     on('#nameBtn', 'click', () => checkName(ring));
     if (P.name) checkName(ring);
   }
@@ -1069,7 +1141,7 @@ document.addEventListener('DOMContentLoaded', function () {
   async function startCam(){
     stopCam();
     initMediaPipe();
-    camMsg('กำลังเปิดกล้อง AI... (กรุณากด “อนุญาต” หากเบราว์เซอร์ถาม)');
+    camMsg('กำลังเปิดกล้อง… ถ้าเบราว์เซอร์ถาม ให้กด “อนุญาต”');
     try {
       camStream = await navigator.mediaDevices.getUserMedia({
         video: {facingMode: {ideal: camFacing}, width: {ideal: 1280}, height: {ideal: 960}}, audio: false
@@ -1179,7 +1251,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const setSel = (id, val) => { const el = $('#pm_' + id); if (el && val && PALM[id] && PALM[id].o[val]) el.value = val; };
       setSel('shape', shapeVal);
       // เครื่องตรวจได้เฉพาะข้างมือและรูปทรงมือ ส่วนเส้นลายมือต้องให้ผู้ใช้เลือกหรือให้ Cloud AI อ่าน
-      const pickLines = 'เลือกลักษณะเส้นด้านล่างให้ตรงกับมือ แล้วกด “อ่านคำทำนาย”';
+      const pickLines = 'เลือกลักษณะเส้นด้านล่างให้ตรงกับมือ แล้วกด “ดูคำทำนาย”';
       const found = detectedHandSide
         ? `ตรวจพบ <b>${detectedHandSide === 'L' ? 'มือซ้าย' : 'มือขวา'}</b>`
         : 'ตรวจไม่พบมือในรูป กรุณาเลือกข้างมือเอง';
@@ -1201,7 +1273,7 @@ document.addEventListener('DOMContentLoaded', function () {
           setSel('life', ai.life);
           setSel('fate', ai.fate);
           const finalHandLabel = (handSel && handSel.value === 'L') ? 'มือซ้าย' : 'มือขวา';
-          if (pq) pq.innerHTML = `<span class="good">✨ Hybrid AI วิเคราะห์ <b>${finalHandLabel}</b> สำเร็จ: ${esc(ai.aiNote || 'อัปเดตเส้นลายมือตาม Cloud AI แล้ว')}</span>`;
+          if (pq) pq.innerHTML = `<span class="good">✨ AI อ่าน<b>${finalHandLabel}</b>แล้ว: ${esc(ai.aiNote || 'อัปเดตเส้นลายมือตาม Cloud AI แล้ว')}</span>`;
           readPalm(true);
         } else if (pq) {
           pq.innerHTML = `<span class="mid">Cloud AI อ่านรูปไม่สำเร็จ</span><br>${localMsg}`;
@@ -1401,9 +1473,10 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
     if (id !== 'palm') stopCam();
     if (id === 'share') drawShare();
-    try { history.replaceState(null, '', '#' + id); } catch (e) {}
-    const btn = document.querySelector(`#tabs button[data-tab="${id}"]`);
-    if (btn && btn.scrollIntoView) { try { btn.scrollIntoView({block: 'nearest', inline: 'center'}); } catch (e) {} }
+    try { history.replaceState(null, '', id === 'home' ? location.pathname + location.search : '#' + id); } catch (e) {}
+    const inDock = [...document.querySelectorAll('#dock [data-goto]')].map(b => { b.classList.toggle('active', b.dataset.goto === id); return b.dataset.goto; }).includes(id);
+    const mb = $('#menuBtn'); if (mb) mb.classList.toggle('active', !inDock);
+    const ms = $('#menuSheet'); if (ms && ms.open) ms.close();
     scrollTop();
   }
 
@@ -1466,7 +1539,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function saveProfile(){
     const bIn = $('#pBirth'), nIn = $('#pName'), tIn = $('#pTime'), mSel = $('#pMonth'), ySel = $('#pYear');
-    if (!bIn || !bIn.value) { formMsg('⚠️ กรุณาเลือกวันเกิดก่อน', 'bad'); return; }
+    if (!bIn || !bIn.value) { formMsg('เลือกวันเกิดก่อนนะ', 'bad'); return; }
     P = {
       name: nIn ? nIn.value.trim() : '',
       birth: bIn.value,
@@ -1484,7 +1557,7 @@ document.addEventListener('DOMContentLoaded', function () {
     shareReady = false;
     renderProfileHistory();
     renderAll();
-    formMsg(CLOUD_ENABLED && GAS_URL ? '✅ บันทึกในเครื่องแล้ว (กำลังซิงค์ขึ้น Cloud...)' : '✅ บันทึกในเครื่องแล้ว');
+    formMsg('');
 
     if (CLOUD_ENABLED && GAS_URL) {
       const b = info(P);
@@ -1501,28 +1574,64 @@ document.addEventListener('DOMContentLoaded', function () {
         lifePath: reduce(dsum(`${b.y}${b.m}${b.d}`)),
         base4: r4.join('-')
       }).then(res => {
-        if (res) formMsg('✅ บันทึกในเครื่องและซิงค์เข้า Google Sheets เรียบร้อย!');
-        else formMsg('บันทึกในเครื่องแล้ว แต่ยืนยันการซิงค์ขึ้น Cloud ไม่ได้', 'mid');
+        if (res) formMsg('✅ เก็บสำรองบนคลาวด์แล้ว');
+        else formMsg('ดูดวงได้ปกติ แต่เก็บสำรองบนคลาวด์ไม่สำเร็จ', 'mid');
       });
     }
+    editing = false; syncHome();
     scrollTop();
   }
 
-  let clearArmed = false, clearTimer = null;
+  function fillForm(p){
+    [['#pName', p ? p.name : ''], ['#pBirth', p ? p.birth : ''], ['#pTime', p ? p.time : ''], ['#pMonth', p ? p.month || 1 : 1], ['#pYear', p && p.year != null ? p.year : 0]]
+      .forEach(([s, v]) => { const el = $(s); if (el) el.value = v || (v === 0 ? 0 : ''); });
+    advSummary();
+  }
+  function setProfile(p){
+    P = p; shareReady = false;
+    try { p ? store.setItem(KEY, JSON.stringify(p)) : store.removeItem(KEY); } catch (e) {}
+    fillForm(p); renderAll();
+  }
   function clearProfile(){
-    const b = $('#clearBtn');
-    if (!b) return;
-    if (!clearArmed){
-      clearArmed = true; b.textContent = 'กดอีกครั้งเพื่อยืนยัน';
-      clearTimer = setTimeout(() => { clearArmed = false; b.textContent = 'ล้างข้อมูล'; }, 3000);
-      return;
-    }
-    clearTimeout(clearTimer); clearArmed = false; b.textContent = 'ล้างข้อมูล';
-    try { store.removeItem(KEY); } catch (e) {}
-    P = null; shareReady = false;
-    ['#pName','#pBirth','#pTime'].forEach(s => { const el = $(s); if(el) el.value = ''; });
-    renderAll();
-    formMsg('ล้างข้อมูลปัจจุบันเรียบร้อย', 'muted');
+    const old = P;
+    editing = false; setProfile(null); formMsg('');
+    toast('ล้างข้อมูลแล้ว', old ? () => setProfile(old) : null);
+  }
+
+  /* ================= หน้าแรกแบบเปิดเท่าที่จำเป็น ================= */
+  let editing = false, toastTimer = null;
+  function toast(text, undo){
+    $('#toastText').textContent = text;
+    const u = $('#toastUndo'); u.hidden = !undo;
+    u.onclick = () => { if (undo) undo(); $('#toast').classList.remove('show'); };
+    $('#toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('#toast').classList.remove('show'), undo ? 6000 : 2500);
+  }
+  function advSummary(){
+    const el = $('#advSum'), b = $('#pBirth'), t = $('#pTime'); if (!el) return;
+    el.textContent = b && b.value
+      ? `· เดือน${TMONTH[+$('#pMonth').value - 1]} ปี${ANIMAL[+$('#pYear').value][0]}${t.value ? ' ' + t.value + ' น.' : ''}`
+      : '· ไม่ทราบข้ามได้';
+  }
+  function syncHome(){
+    const show = !P || editing;
+    $('#formCard').hidden = !show;
+    $('#whoCard').hidden = show;
+    $('#nextCard').hidden = show;
+    // ยังไม่มีข้อมูล: ให้ฟอร์มขึ้นก่อน
+    const today = $('#todayCard'), home = $('#home');
+    if (show) home.prepend($('#formCard')); else home.prepend(today);
+    if (!P) return;
+    const [y, m, d] = P.birth.split('-').map(Number);
+    $('#whoName').textContent = P.name || 'ดวงของคุณ';
+    $('#whoSub').textContent = 'เกิด ' + new Date(y, m - 1, d).toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: 'numeric'}) + (P.time ? ' · ' + P.time + ' น.' : '');
+    // แนะนำตามช่วงเวลา: เช้าชวนดูฝัน ปลายปี/ต้นปีชวนดูปีชง
+    const now = new Date(), items = [];
+    if (now.getHours() >= 4 && now.getHours() < 11) items.push(['dream', '🌙 เมื่อคืนฝันว่าอะไร']);
+    if (now.getMonth() === 11 || now.getMonth() < 2) items.push(['chinese', '🐉 เช็กปีชง']);
+    items.push(['seven', '🔢 พื้นดวง'], ['taksa', '🪐 ตรวจชื่อ'], ['tarot', '🃏 ถามไพ่'], ['zodiac', '♈ ราศี']);
+    $('#nextChips').innerHTML = items.slice(0, 5).map(i => `<button type="button" data-goto="${i[0]}">${i[1]}</button>`).join('');
   }
 
   async function saveGasConfig(){
@@ -1532,7 +1641,7 @@ document.addEventListener('DOMContentLoaded', function () {
     store.setItem(GAS_KEY, GAS_URL);
     setCloudConsent(chk ? chk.checked : false);
     if (!CLOUD_ENABLED || !GAS_URL) {
-      setCloudBadge('off', 'โหมด Local (ปิด Cloud Sync)');
+      setCloudBadge('off', 'ไม่ใช้คลาวด์');
       msg.innerHTML = '<span class="mid">ปิดการซิงค์ Cloud แล้ว (ทำงานในเครื่อง 100%)</span>';
       return;
     }
@@ -1546,6 +1655,7 @@ document.addEventListener('DOMContentLoaded', function () {
     [renderToday, renderSeven, renderTaksa, renderZodiac, renderNum, renderChinese].forEach(fn => {
       try { fn(); } catch (e) { console.error(e); }
     });
+    syncHome();
   }
 
   /* ================= ผูกปุ่มทั้งหมด ================= */
@@ -1558,16 +1668,10 @@ document.addEventListener('DOMContentLoaded', function () {
     if (histBtn) {
       const item = HIST[+histBtn.dataset.loadHist];
       if (item) {
-        P = item;
-        store.setItem(KEY, JSON.stringify(P));
-        if ($('#pName')) $('#pName').value = P.name || '';
-        if ($('#pBirth')) $('#pBirth').value = P.birth || '';
-        if ($('#pTime')) $('#pTime').value = P.time || '';
-        if ($('#pMonth')) $('#pMonth').value = P.month || 1;
-        if ($('#pYear')) $('#pYear').value = P.year != null ? P.year : 0;
-        shareReady = false;
-        renderAll();
-        formMsg(`✅ สลับมาดูดวงของ ${esc(P.name || P.birth)} เรียบร้อยแล้ว`);
+        editing = false;
+        setProfile(item);
+        toast(`เปิดดวงของ ${item.name || item.birth} แล้ว`);
+        scrollTop();
       }
       return;
     }
@@ -1590,6 +1694,47 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   on('#pBirth', 'change', autoFillLunar);
   on('#pTime', 'change', autoFillLunar);
+  ['#pBirth', '#pTime', '#pMonth', '#pYear'].forEach(s => on(s, 'change', advSummary));
+  on('#editBtn', 'click', () => { editing = true; syncHome(); $('#pBirth').focus(); });
+  on('#formCard', 'keydown', e => { if (e.key === 'Enter' && e.target.matches('input:not([type=checkbox])')) saveProfile(); });
+  on('#menuBtn', 'click', () => $('#menuSheet').showModal());
+  on('#menuSheet', 'click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  document.querySelector('[data-fill=tQ]').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('#tQ').value = b.textContent; drawTarot(); $('#tarotOut').scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
+  // ฝัน: แตะเพื่อเพิ่มคำ และย้อนกลับได้
+  const dreamPast = [];
+  document.querySelector('[data-dream]').addEventListener('click', e => {
+    const b = e.target.closest('button'), t = $('#dText'); if (!b) return;
+    if (t.value.includes(b.textContent)) return;
+    dreamPast.push(t.value);
+    t.value = t.value.trim() ? t.value.trim() + ' ' + b.textContent : 'ฝันเห็น ' + b.textContent;
+    readDream();
+  });
+  on('#dUndo', 'click', () => {
+    $('#dText').value = dreamPast.pop() || '';
+    if ($('#dText').value) readDream(); else $('#dreamOut').innerHTML = '';
+  });
+  // คีย์ลัดและปัดซ้าย-ขวาเพื่อสลับหน้าหลัก
+  const MAIN = ['home', 'tarot', 'dream', 'palm'];
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select') || $('#menuSheet').open) return;
+    if (/^Digit[1-4]$/.test(e.code)) showTab(MAIN[+e.code.slice(5) - 1]);
+    else if (e.code === 'KeyM') $('#menuSheet').showModal();
+  });
+  let tx = 0, ty = 0, swipeOK = false;
+  document.addEventListener('touchstart', e => {
+    swipeOK = e.touches.length === 1 && !e.target.closest('input,textarea,select,.tbl-wrap,.cam-box,dialog,.dock');
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, {passive: true});
+  document.addEventListener('touchend', e => {
+    if (!swipeOK) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    const i = MAIN.indexOf((document.querySelector('main section.active') || {}).id);
+    if (i < 0 || Math.abs(dx) < 90 || Math.abs(dy) > 40) return;
+    const next = MAIN[i + (dx < 0 ? 1 : -1)]; if (next) showTab(next);
+  }, {passive: true});
   on('#zSel', 'change', renderDaily);
   on('#tBtn', 'click', drawTarot);
   on('#dBtn', 'click', readDream);
@@ -1627,6 +1772,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if(mEl) mEl.value = P.month || 1;
     if(yEl) yEl.value = P.year != null ? P.year : 0;
   }
+  if ($('#pBirth')) $('#pBirth').max = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  advSummary();
   renderAll();
   const initTab = (location.hash || '').slice(1) || 'home';
   showTab(initTab);
