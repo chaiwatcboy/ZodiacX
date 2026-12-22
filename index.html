@@ -133,7 +133,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 4
     <div class="card" id="todayCard"><p class="muted">กำลังโหลด...</p></div>
     <div class="card">
       <h2>ข้อมูลวันเกิดของคุณ</h2>
-      <p class="muted">ทำงานแบบ Hybrid: ประมวลผลในเครื่องทันที (เร็ว 100%) และซิงค์สำรองเข้า Google Sheets อัตโนมัติ</p>
+      <p class="muted">คำนวณในเครื่องของคุณ ข้อมูลจะไม่ถูกส่งออกไปไหน เว้นแต่คุณจะยินยอมด้านล่าง</p>
       <div class="grid">
         <div><label for="pName">ชื่อ (ใช้ตรวจอักษรกาลกิณี)</label><input id="pName" placeholder="เช่น สมชาย"></div>
         <div><label for="pBirth">วันเกิด (ค.ศ.)</label><input type="date" id="pBirth"></div>
@@ -142,6 +142,10 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 4
         <div><label for="pYear">ปีนักษัตร (แบบไทย)</label><select id="pYear"></select></div>
       </div>
       <p class="muted">* ระบบเติมเดือนไทยและปีนักษัตรให้อัตโนมัติแบบประมาณ หากทราบค่าที่แน่นอนแก้ไขได้เลย · ตามหลักไทย ถ้าเกิดก่อน 06:00 น. นับเป็นวันก่อนหน้า และวันพุธหลัง 18:00 น. นับเป็นราหู (พุธกลางคืน)</p>
+      <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;color:var(--text);margin-top:12px">
+        <input type="checkbox" id="consentChk" style="width:auto;margin-top:6px">
+        <span>ยินยอมให้ส่งชื่อ วันเกิด เวลาเกิด ผลอ่านลายมือ และรูปฝ่ามือขนาดย่อ ไปเก็บใน Google Sheets ของผู้ดูแลเว็บ และให้ AI บนคลาวด์วิเคราะห์รูป (ไม่บังคับ ใช้งานได้ครบโดยไม่ต้องติ๊ก ยกเว้น AI อ่านเส้นลายมือ)</span>
+      </label>
       <div class="btn-row">
         <button type="button" class="btn" id="saveBtn">บันทึกและดูดวง</button>
         <button type="button" class="btn ghost" id="clearBtn">ล้างข้อมูล</button>
@@ -270,8 +274,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 4
         </div>
       </div>
       <div class="grid" id="palmForm" style="margin-top:14px"></div>
-      <p class="muted">* ระบบ AI ระบุข้างมือ (ซ้าย/ขวา) และเลือกลักษณะเส้นข้างต้นให้อัตโนมัติเมื่อสแกนภาพ (ปรับเปลี่ยนเองได้ตามต้องการ)</p>
-      <button type="button" class="btn" id="palmBtn">🔮 อ่านคำทำนายและซิงค์ขึ้น Cloud</button>
+      <p class="muted">* ระบบตรวจข้างมือและรูปทรงมือจากรูปให้ ส่วนเส้นลายมือให้เลือกเอง หรือเปิด Cloud AI (ต้องยินยอมส่งรูปที่หน้าแรก) เพื่อให้ AI อ่านให้</p>
+      <button type="button" class="btn" id="palmBtn">🔮 อ่านคำทำนาย</button>
     </div>
     <div id="palmOut"></div>
   </section>
@@ -304,10 +308,10 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 4
   <section id="sync">
     <h2>☁️ ตั้งค่าระบบ Hybrid (GitHub Pages + Google Apps Script)</h2>
     <div class="card">
-      <p class="muted">ระบบผูก Web App URL ของคุณไว้เป็นค่าเริ่มต้นแล้ว ทำให้รันบน GitHub Pages ได้อย่างรวดเร็วพร้อมสำรองข้อมูลลง Google Sheets อัตโนมัติ</p>
+      <p class="muted">ปิดไว้เป็นค่าเริ่มต้น เมื่อเปิด ข้อมูลที่กรอกและรูปฝ่ามือขนาดย่อจะถูกส่งไปยัง URL ด้านล่าง ปิดได้ทุกเมื่อ แต่ข้อมูลที่ส่งไปแล้วต้องแจ้งผู้ดูแลเว็บให้ลบ</p>
       <div style="margin-bottom:12px">
         <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--text)">
-          <input type="checkbox" id="enableCloudChk" checked style="width:auto">
+          <input type="checkbox" id="enableCloudChk" style="width:auto">
           <b>เปิดใช้งานโหมด Hybrid Cloud Sync (ซิงค์ข้อมูลและใช้ Gemini Vision หลังบ้าน)</b>
         </label>
       </div>
@@ -355,11 +359,17 @@ document.addEventListener('DOMContentLoaded', function () {
   const KEY = 'horaProfile';
   const HIST_KEY = 'horaProfileHistory';
   const GAS_KEY = 'horaGasUrl';
-  const CLOUD_ON_KEY = 'horaCloudEnabled';
+  const CLOUD_ON_KEY = 'horaCloudConsent'; // ต้องยินยอมก่อนจึงจะส่งข้อมูลออกจากเครื่อง
+
+  function setCloudConsent(on) {
+    CLOUD_ENABLED = !!on;
+    try { store.setItem(CLOUD_ON_KEY, CLOUD_ENABLED ? '1' : '0'); } catch (e) {}
+    ['#consentChk', '#enableCloudChk'].forEach(s => { const el = $(s); if (el) el.checked = CLOUD_ENABLED; });
+  }
 
   let P = null, HIST = [];
   let GAS_URL = store.getItem(GAS_KEY) || DEFAULT_GAS_URL;
-  let CLOUD_ENABLED = store.getItem(CLOUD_ON_KEY) !== '0';
+  let CLOUD_ENABLED = store.getItem(CLOUD_ON_KEY) === '1';
 
   try { P = JSON.parse(store.getItem(KEY) || 'null'); } catch (e) { P = null; }
   try { HIST = JSON.parse(store.getItem(HIST_KEY) || '[]'); } catch (e) { HIST = []; }
@@ -390,22 +400,13 @@ document.addEventListener('DOMContentLoaded', function () {
         body: JSON.stringify(payload)
       });
       const data = await res.json();
+      if (!data || data.status === 'error') throw new Error('GAS error');
       setCloudBadge('ok', 'Hybrid Cloud: ซิงค์สำเร็จ');
       return data;
     } catch (err) {
-      try {
-        await fetch(GAS_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        setCloudBadge('ok', 'Hybrid Cloud: ส่งข้อมูลแล้ว');
-        return { status: 'opaque' };
-      } catch (e2) {
-        setCloudBadge('off', 'โหมดออฟไลน์ (เก็บในเครื่อง)');
-        return null;
-      }
+      // ไม่ส่งซ้ำ เพราะคำขอแรกอาจบันทึกไปแล้ว (จะเกิดแถวซ้ำใน Sheets)
+      setCloudBadge('off', 'Hybrid Cloud: ยืนยันการซิงค์ไม่ได้');
+      return null;
     }
   }
 
@@ -423,7 +424,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return true;
       }
     } catch (e) {}
-    setCloudBadge('ok', 'Hybrid Cloud: พร้อมส่งข้อมูล');
+    setCloudBadge('off', 'Hybrid Cloud: เชื่อมต่อไม่ได้');
     return false;
   }
 
@@ -520,7 +521,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let dow = new Date(y, m-1, d).getDay();
     const hh = p.time ? +p.time.split(':')[0] : null;
     if (hh !== null && hh < 6) dow = mod(dow - 1, 7);
-    const rahu = dow === 3 && hh !== null && hh >= 18;
+    // พุธกลางคืน = 18:00 ถึง 05:59 ของเช้าวันพฤหัส (ช่วงหลังเที่ยงคืนถูกเลื่อน dow กลับมาเป็นพุธแล้ว)
+    const rahu = dow === 3 && hh !== null && (hh >= 18 || hh < 6);
     return {y, m, d, dow, rahu, t: rahu ? 6 : DAY2T[dow]};
   }
   const need = () => `<div class="card need"><p>กรุณากรอกวันเกิดที่หน้าแรกก่อน</p><button type="button" class="btn" data-goto="home">ไปกรอกข้อมูล</button></div>`;
@@ -560,8 +562,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const r4 = r1.map((v, i) => v + r2[i] + r3[i]);
     const calcChing = (prev) => prev.map(v => { let mod7 = v % 7; return mod7 === 0 ? 7 : mod7; });
     const r5 = calcChing(r4);
-    const r6 = calcChing(r5);
-    const r7 = calcChing(r6);
     const r8 = r4.map(v => ((v * 3) % 7) + 1);
     const powers = [6, 15, 8, 17, 19, 21, 10];
     const r9 = r4.map(v => powers[(v - 1) % 7]);
@@ -571,19 +571,17 @@ document.addEventListener('DOMContentLoaded', function () {
       ['ฐานที่ 2 (เดือนเกิด)', r2, `เดือน${TMONTH[P.month - 1]}`],
       ['ฐานที่ 3 (ปีเกิด)', r3, `ปี${ANIMAL[P.year][0]}`],
       ['ฐานที่ 4 (ฐานรวม)', r4, 'ผลรวม วัน+เดือน+ปี'],
-      ['ฐานที่ 5 (ฐานชิ่ง 1)', r5, 'ฐานที่ 4 แปลงเศษ 7'],
-      ['ฐานที่ 6 (ฐานชิ่ง 2)', r6, 'ฐานที่ 5 แปลงเศษ 7'],
-      ['ฐานที่ 7 (ฐานชิ่ง 3)', r7, 'ฐานที่ 6 แปลงเศษ 7'],
+      ['ฐานที่ 5–7 (เศษ 7)', r5, 'ฐานที่ 4 แปลงเศษ 7 ได้ค่าเดียวกันทั้งสามฐาน'],
       ['ฐานที่ 8 (ฐานพระเคราะห์)', r8, 'เกณฑ์ดาวเสวยอายุ'],
       ['ฐานที่ 9 (กำลังพระเคราะห์)', r9, 'พลังงานดาวประจำภพ']
     ];
 
     let h = `<div class="card"><div class="tbl-wrap"><table><tr><th>ฐาน / ภพ</th>${PHOP.map(p => `<th>${p[0]}</th>`).join('')}</tr>`;
     allRows.forEach((r, idx) => {
-      const isBold = idx === 3 || idx === 7;
+      const isBold = idx === 3 || idx === 5;
       h += `<tr${isBold ? ' style="background:rgba(245,201,106,.05)"' : ''}><td><b>${r[0]}</b><br><span class="muted">${r[2]}</span></td>${r[1].map(v => `<td${isBold ? ' class="big" style="font-size:1.05rem"' : ''}>${v}</td>`).join('')}</tr>`;
     });
-    h += `</table></div><p class="muted" style="margin-top:12px">คำนวณครบ 9 ฐานตามตำราเลข 7 ตัว 9 ฐานโบราณ</p></div>`;
+    h += `</table></div><p class="muted" style="margin-top:12px">วิธีคำนวณฐานที่ 5–9 แต่ละตำราต่างกัน ผลนี้เป็นแบบย่อเพื่อความบันเทิง</p></div>`;
 
     h += `<div class="card"><h3>คำทำนายภพสำคัญ (จากฐานรวม)</h3>`;
     PHOP.forEach((p, i) => {
@@ -957,7 +955,17 @@ document.addEventListener('DOMContentLoaded', function () {
     return { ok: true, reason: '' };
   }
 
+  let stillMode = false;
   function onHandResults(results) {
+    if (stillMode) { // รูปนิ่งจากอัลบั้ม: ไม่ต้องใช้วิดีโอ
+      const slm = results.multiHandLandmarks && results.multiHandLandmarks[0];
+      if (slm) {
+        lastLandmarks = slm;
+        const h = results.multiHandedness && results.multiHandedness[0];
+        detectedHandSide = determineTrueHandSide(slm, h ? h.label : null);
+      }
+      return;
+    }
     const ov = $('#camOverlay'), v = $('#camVideo'), guide = $('#camGuide'), tip = $('#camTip'), cnt = $('#camCount'), hTag = $('#camHandTag');
     if (!ov || !v || !v.videoWidth) return;
     ov.width = v.videoWidth; ov.height = v.videoHeight;
@@ -1126,8 +1134,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const pq = $('#palmQ');
     try {
       // หากเป็นการเลือกรูปจากอัลบั้ม ให้รัน MediaPipe บนภาพนิ่งเพื่อหาว่าเป็นมือซ้ายหรือมือขวา
-      if (!detectedHandSide && mpHands) {
-        try { await mpHands.send({image: img}); } catch (e) {}
+      if (!detectedHandSide) {
+        if (pq) pq.innerHTML = '<span class="muted">กำลังตรวจหามือในรูป...</span>';
+        initMediaPipe();
+        if (mpHands) {
+          stillMode = true;
+          try { await mpHands.send({image: img}); } catch (e) {} finally { stillMode = false; }
+        }
       }
 
       const S = 128;
@@ -1136,39 +1149,14 @@ document.addEventListener('DOMContentLoaded', function () {
       lastBase64 = c.toDataURL('image/jpeg', 0.85);
       const d = x.getImageData(0, 0, S, S).data;
 
-      const gray = new Float32Array(S * S);
       let sumLum = 0;
-      for (let i = 0; i < S * S; i++) {
-        const lum = 0.299 * d[i*4] + 0.587 * d[i*4+1] + 0.114 * d[i*4+2];
-        gray[i] = lum;
-        sumLum += lum;
-      }
+      for (let i = 0; i < S * S; i++) sumLum += 0.299 * d[i*4] + 0.587 * d[i*4+1] + 0.114 * d[i*4+2];
       const avgLum = sumLum / (S * S);
 
-      let zHeart = 0, zHead = 0, zLife = 0, zFate = 0, leftMass = 0, rightMass = 0;
-      for (let y = 25; y < 100; y++) {
-        for (let xx = 25; xx < 100; xx++) {
-          const gx = Math.abs(gray[y*S + (xx+1)] - gray[y*S + (xx-1)]);
-          const gy = Math.abs(gray[(y+1)*S + xx] - gray[(y-1)*S + xx]);
-          const mag = gx + gy;
-          if (y < 50) zHeart += gy;
-          else if (y < 75) zHead += gy;
-          if (xx < 64 && y > 48) zLife += mag;
-          if (xx >= 50 && xx <= 78) zFate += gx;
-          if (y > 55) {
-            if (xx < 64) leftMass += mag; else rightMass += mag;
-          }
-        }
-      }
-
-      // ถ้ายังไม่ได้ข้างมือจาก MediaPipe ให้ประเมินจากฝั่งเนินนิ้วโป้งในภาพนิ่ง
-      if (!detectedHandSide) {
-        detectedHandSide = leftMass >= rightMass ? 'L' : 'R';
-      }
       const handSel = $('#pm_hand');
-      if (handSel) handSel.value = detectedHandSide;
+      if (handSel && detectedHandSide) handSel.value = detectedHandSide;
 
-      let shapeVal = ['earth','air','fire','water'][ Math.round(zHeart + zHead) % 4 ];
+      let shapeVal = '';
       if (lastLandmarks) {
         const w = Math.hypot(lastLandmarks[5].x - lastLandmarks[17].x, lastLandmarks[5].y - lastLandmarks[17].y);
         const fLen = Math.hypot(lastLandmarks[12].x - lastLandmarks[9].x, lastLandmarks[12].y - lastLandmarks[9].y);
@@ -1180,22 +1168,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const setSel = (id, val) => { const el = $('#pm_' + id); if (el && val && PALM[id] && PALM[id].o[val]) el.value = val; };
       setSel('shape', shapeVal);
-      setSel('heart', ['curve','straight','branch','short'][ Math.floor(zHeart / 180) % 4 ]);
-      setSel('head',  ['straight','curve','sep','short'][ Math.floor(zHead / 180) % 4 ]);
-      setSel('life',  ['wide','double','close','broken'][ Math.floor(zLife / 240) % 4 ]);
-      setSel('fate',  ['deep','fromlife','none','broken'][ Math.floor(zFate / 200) % 4 ]);
-
-      const handLabel = detectedHandSide === 'L' ? 'มือซ้าย' : 'มือขวา';
-      if (pq) {
-        pq.innerHTML = avgLum < 65
-          ? `<span class="mid">⚠️ ตรวจพบ <b>${handLabel}</b> (ภาพค่อนข้างมืด แต่เลือกเส้นเบื้องต้นให้แล้ว)</span>`
-          : `<span class="good">🤖 AI ตรวจพบ <b>${handLabel}</b> และสแกนเส้นลายมือให้เรียบร้อยแล้ว!</span>`;
-      }
-
-      readPalm(false);
+      // เครื่องตรวจได้เฉพาะข้างมือและรูปทรงมือ ส่วนเส้นลายมือต้องให้ผู้ใช้เลือกหรือให้ Cloud AI อ่าน
+      const pickLines = 'เลือกลักษณะเส้นด้านล่างให้ตรงกับมือ แล้วกด “อ่านคำทำนาย”';
+      const found = detectedHandSide
+        ? `ตรวจพบ <b>${detectedHandSide === 'L' ? 'มือซ้าย' : 'มือขวา'}</b>`
+        : 'ตรวจไม่พบมือในรูป กรุณาเลือกข้างมือเอง';
+      const localMsg = `<span class="${detectedHandSide && avgLum >= 65 ? 'good' : 'mid'}">${found}${avgLum < 65 ? ' (ภาพค่อนข้างมืด)' : ''} · ${pickLines}</span>`;
+      if (pq) pq.innerHTML = localMsg;
 
       if (CLOUD_ENABLED && GAS_URL) {
-        if (pq) pq.innerHTML += ' <span class="muted">(กำลังซิงค์ Cloud AI...)</span>';
+        if (pq) pq.innerHTML += ' <span class="muted">(กำลังให้ Cloud AI อ่านเส้น...)</span>';
         const res = await postToGAS({ action: 'analyzePalm', imageBase64: lastBase64 });
         if (res && res.status === 'success' && res.data) {
           const ai = res.data;
@@ -1210,8 +1192,10 @@ document.addEventListener('DOMContentLoaded', function () {
           setSel('fate', ai.fate);
           const finalHandLabel = (handSel && handSel.value === 'L') ? 'มือซ้าย' : 'มือขวา';
           if (pq) pq.innerHTML = `<span class="good">✨ Hybrid AI วิเคราะห์ <b>${finalHandLabel}</b> สำเร็จ: ${esc(ai.aiNote || 'อัปเดตเส้นลายมือตาม Cloud AI แล้ว')}</span>`;
+          readPalm(true);
+        } else if (pq) {
+          pq.innerHTML = `<span class="mid">Cloud AI อ่านรูปไม่สำเร็จ</span><br>${localMsg}`;
         }
-        readPalm(true);
       }
     } catch (e) {
       if (pq) pq.textContent = '';
@@ -1460,7 +1444,7 @@ document.addEventListener('DOMContentLoaded', function () {
     shareReady = false;
     renderProfileHistory();
     renderAll();
-    formMsg('✅ บันทึกในเครื่องแล้ว (กำลังซิงค์ขึ้น Hybrid Cloud...)');
+    formMsg(CLOUD_ENABLED && GAS_URL ? '✅ บันทึกในเครื่องแล้ว (กำลังซิงค์ขึ้น Cloud...)' : '✅ บันทึกในเครื่องแล้ว');
 
     if (CLOUD_ENABLED && GAS_URL) {
       const b = info(P);
@@ -1478,6 +1462,7 @@ document.addEventListener('DOMContentLoaded', function () {
         base4: r4.join('-')
       }).then(res => {
         if (res) formMsg('✅ บันทึกในเครื่องและซิงค์เข้า Google Sheets เรียบร้อย!');
+        else formMsg('บันทึกในเครื่องแล้ว แต่ยืนยันการซิงค์ขึ้น Cloud ไม่ได้', 'mid');
       });
     }
     scrollTop();
@@ -1504,17 +1489,17 @@ document.addEventListener('DOMContentLoaded', function () {
     const inp = $('#gasUrlInput'), chk = $('#enableCloudChk'), msg = $('#gasMsg');
     if (!inp || !msg) return;
     GAS_URL = inp.value.trim();
-    CLOUD_ENABLED = chk ? chk.checked : true;
     store.setItem(GAS_KEY, GAS_URL);
-    store.setItem(CLOUD_ON_KEY, CLOUD_ENABLED ? '1' : '0');
+    setCloudConsent(chk ? chk.checked : false);
     if (!CLOUD_ENABLED || !GAS_URL) {
       setCloudBadge('off', 'โหมด Local (ปิด Cloud Sync)');
       msg.innerHTML = '<span class="mid">ปิดการซิงค์ Cloud แล้ว (ทำงานในเครื่อง 100%)</span>';
       return;
     }
     msg.innerHTML = '<span class="muted">กำลังทดสอบการเชื่อมต่อกับ Google Apps Script...</span>';
-    await pingCloud();
-    msg.innerHTML = '<span class="good">✅ บันทึกและเปิดใช้งานระบบ Hybrid Cloud เรียบร้อย!</span>';
+    msg.innerHTML = await pingCloud()
+      ? '<span class="good">✅ บันทึกแล้ว และเชื่อมต่อ Cloud ได้</span>'
+      : '<span class="bad">บันทึกแล้ว แต่เชื่อมต่อ Cloud ไม่ได้ กรุณาตรวจสอบ URL และสิทธิ์ของ Web App</span>';
   }
 
   function renderAll(){
@@ -1555,12 +1540,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
+  on('#consentChk', 'change', e => { setCloudConsent(e.target.checked); pingCloud(); });
   on('#saveBtn', 'click', saveProfile);
   on('#clearBtn', 'click', clearProfile);
   on('#saveGasBtn', 'click', saveGasConfig);
   on('#resetGasBtn', 'click', () => {
     if ($('#gasUrlInput')) $('#gasUrlInput').value = DEFAULT_GAS_URL;
-    if ($('#enableCloudChk')) $('#enableCloudChk').checked = true;
     saveGasConfig();
   });
   on('#pBirth', 'change', autoFillLunar);
@@ -1592,7 +1577,7 @@ document.addEventListener('DOMContentLoaded', function () {
   buildPalm();
   renderProfileHistory();
   if ($('#gasUrlInput')) $('#gasUrlInput').value = GAS_URL;
-  if ($('#enableCloudChk')) $('#enableCloudChk').checked = CLOUD_ENABLED;
+  setCloudConsent(CLOUD_ENABLED);
   if (P){
     const nEl = $('#pName'), bEl = $('#pBirth'), tEl = $('#pTime'), mEl = $('#pMonth'), yEl = $('#pYear');
     if(nEl) nEl.value = P.name || '';
