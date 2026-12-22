@@ -2,19 +2,23 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>โหราจักรวาล | ดูดวงครบทุกศาสตร์ เลข 7 ตัว 9 ฐาน ทักษา ทาโรต์ ทำนายฝัน AI ดูลายมือ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="โหราจักรวาล">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="description" content="ดูดวงฟรีครบทุกศาสตร์ เลข 7 ตัว 9 ฐาน ทักษาปกรณ์ สีมงคลประจำวัน 12 ราศี เลขศาสตร์ นักษัตรจีน ไพ่ทาโรต์ ทำนายฝัน และ AI ดูลายมือ">
 <meta name="theme-color" content="#1a0f33">
 <meta property="og:type" content="website">
 <meta property="og:title" content="โหราจักรวาล | ดูดวงครบทุกศาสตร์ฟรี (Hybrid AI)">
 <meta property="og:description" content="เลข 7 ตัว 9 ฐาน ทักษา 12 ราศี ไพ่ทาโรต์ ทำนายฝัน AI ดูลายมือ ครบในที่เดียว">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <!-- โหลด MediaPipe Hands สำหรับ AI ตรวจจับมืออัตโนมัติ -->
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous" defer></script>
 <style>
 :root{--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--gold:#f5c96a;--text:#eee8ff;--muted:#a99fc9}
 *{box-sizing:border-box}
@@ -165,6 +169,7 @@ details.card{padding-block:8px}details.card[open]{padding-bottom:18px}
     <button type="button" data-tab="share">📤 แชร์ดวง<small>ทำเป็นรูปส่งเพื่อน</small></button>
     <button type="button" data-tab="sync">⚙️ ตั้งค่า<small>คลาวด์และความเป็นส่วนตัว</small></button>
   </nav>
+  <button type="button" class="btn" data-install hidden style="width:100%;margin-top:10px">📲 ติดตั้งเป็นแอปบนเครื่องนี้</button>
   <p class="muted keys">คีย์ลัด: 1–4 สลับหน้า · M เปิดเมนู · Esc ปิด</p>
 </dialog>
 <div class="dock" id="dock" role="navigation" aria-label="เมนูหลัก">
@@ -398,6 +403,7 @@ details.card{padding-block:8px}details.card[open]{padding-bottom:18px}
 </main>
 
 <footer>
+  <button type="button" class="btn ghost small" data-install hidden>📲 ติดตั้งแอป</button><br>
   © โหราจักรวาล<br>
   เนื้อหาเพื่อความบันเทิงและเป็นแนวทางเท่านั้น ไม่ควรใช้แทนคำแนะนำทางการแพทย์ การเงิน หรือกฎหมาย
 </footer>
@@ -953,7 +959,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (mpHands || typeof window.Hands === 'undefined') return;
     try {
       mpHands = new window.Hands({
-        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`
       });
       // เพิ่มความเข้มงวดของ Confidence เป็น 0.78 เพื่อไม่ให้จับภาพมั่วเมื่อมือยังไม่เข้ากล้อง
       mpHands.setOptions({
@@ -1788,5 +1794,6 @@ document.addEventListener('DOMContentLoaded', function () {
   pingCloud();
 });
 </script>
+<script src="pwa.js" data-name="โหราจักรวาล" data-ios-note="แอปที่ติดตั้งเก็บข้อมูลแยกจากเบราว์เซอร์ จึงต้องใส่วันเกิดใหม่หนึ่งครั้ง"></script>
 </body>
 </html>
