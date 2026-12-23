@@ -152,7 +152,7 @@ details.card{padding-block:8px}details.card[open]{padding-bottom:18px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.cal-head .btn{margin:0;min-width:48px;font-size:1.2rem}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .cal button{font:inherit;color:var(--text);background:rgba(255,255,255,.04);border:1px solid transparent;border-radius:10px;min-height:62px;padding:4px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.25;touch-action:manipulation}
-.cal small{font-size:.76rem;color:var(--muted)}.cal em{font-style:normal;font-size:.84rem;height:1.1em}
+.cal small{font-size:.76rem;color:var(--muted)}.cal em{font-style:normal;font-size:.72rem;height:1.2em;letter-spacing:-.05em}
 .cal button.best{background:rgba(126,226,168,.2)}.cal button.good{background:rgba(126,226,168,.09)}.cal button.bad{background:rgba(255,138,138,.07);color:var(--text)}
 .cal button.today{border-color:#8ab4ff}.cal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 1px #fff}
 .chips button[aria-pressed=true]{background:var(--gold);color:#2a1650;font-weight:600}
@@ -183,7 +183,7 @@ main a{color:var(--gold)}
     <button type="button" data-tab="boost">🪷 เสริมดวง<small>ทำอะไรดี ตามดวงของคุณ</small></button>
     <button type="button" data-tab="lucky">🍀 เลขเด็ด<small>เลขดีประจำตัวและงวดนี้</small></button>
     <button type="button" data-tab="pair">💞 ดวงคู่<small>คุณกับอีกคนเข้ากันไหม</small></button>
-    <button type="button" data-tab="cal">📅 ปฏิทินวันดี<small>วันพระ และวันเหมาะทำธุระ</small></button>
+    <button type="button" data-tab="cal">📅 ฤกษ์พรหมประสิทธิ์<small>วันดี วันห้าม และวันพระ</small></button>
     <button type="button" data-tab="check">📱 วิเคราะห์เลข<small>เบอร์โทร ทะเบียน ชื่อ</small></button>
     <button type="button" data-tab="tarot">🃏 ไพ่ทาโรต์<small>ถามแล้วเปิดไพ่ 3 ใบ</small></button>
     <button type="button" data-tab="dream">🌙 ทำนายฝัน<small>เล่าฝัน แล้วดูความหมาย</small></button>
@@ -259,7 +259,7 @@ main a{color:var(--gold)}
   <section id="boost"><h2>วิธีเสริมดวงของคุณ</h2><div id="boostOut"></div></section>
   <section id="lucky"><h2>เลขเด็ดของคุณ</h2><div id="luckyOut"></div></section>
   <section id="pair"><h2>ดวงคู่</h2><div id="pairOut"></div></section>
-  <section id="cal"><h2>ปฏิทินวันดี</h2><div id="calOut"></div></section>
+  <section id="cal"><h2>ปฏิทินฤกษ์พรหมประสิทธิ์</h2><div id="calOut"></div></section>
   <section id="check"><h2>วิเคราะห์เบอร์ ทะเบียน และชื่อ</h2>
     <div class="card"><label for="chkIn">พิมพ์อะไรก็ได้ แอปแยกให้เอง</label>
       <input id="chkIn" placeholder="เช่น 081 234 5678, 1กข 1234 หรือชื่อ นามสกุล" autocomplete="off">
@@ -650,7 +650,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const now = new Date(), dw = now.getDay(), dn = now.getDate(), ring = taksaRing(DAY2T[dw]);
     const g = k => ring.find(r => r.n === k).pl;
     let h = `<h2>วันนี้ · วัน${DAYS[dw]}ที่ ${now.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</h2>
-    <p class="muted" style="margin-top:-6px">${(t => lunarText(t) + (t.holy ? ' · ☸ วันพระ' : ''))(thaiDate(now.getFullYear(), now.getMonth() + 1, dn))} · <a href="#cal" data-goto="cal">ดูปฏิทินวันดี</a></p>
+    <p class="muted" style="margin-top:-6px">${(t => lunarText(t) + (t.holy ? ' · ☸ วันพระ' : ''))(thaiDate(now.getFullYear(), now.getMonth() + 1, dn))} · <a href="#cal" data-goto="cal">ดูปฏิทินฤกษ์</a></p>
     <div class="grid" style="grid-template-columns:1fr 1fr">
       <div><b>งาน ใส่สี</b><br>${sw(g('เดช'))}</div>
       <div><b>เงิน ใส่สี</b><br>${sw(g('ศรี'))}</div>
@@ -979,32 +979,36 @@ document.addEventListener('DOMContentLoaded', function () {
     if (scroll) res.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
-  /* ================= ปฏิทินวันดี ================= */
-  // ค่ำของแต่ละวัน เริ่มวันอาทิตย์ (0 = ตำราไม่ตรงกัน จึงไม่ใช้)
-  const DITHI_GOOD = {'อำมฤตโชค':[8,3,9,2,4,1,5],'มหาสิทธิโชค':[14,12,13,4,0,10,15],'สิทธิโชค':[11,5,14,10,9,11,4],'ชัยโชค':[8,3,11,10,4,1,11],'ราชาโชค':[6,3,9,6,10,1,5]};
-  const DITHI_BAD = {'ดิถีพิฆาต':[12,11,7,3,6,8,9],'ทักทิน':[1,4,0,9,5,3,7]};
-  // ดิถีมหาสูญ: ค่ำต้องห้ามตามเดือนไทย (อ้าย–สิบสอง) และตามราศีที่อาทิตย์สถิต (เมษ–มีน) นับทั้งสองแบบ
-  const MAHASUN_M = [2,12,4,2,6,4,8,6,10,8,12,10], MAHASUN_S = [6,4,8,6,10,8,12,10,2,12,4,2];
-  // [ชื่อ, วันที่โบราณเลี่ยง, ค่ำที่เลี่ยง, เหตุผล]
-  const PURPOSE = [['ทั่วไป',[],[],''],['🏪 เปิดร้าน เริ่มงาน',[6],[],'โบราณเลี่ยงเปิดกิจการวันเสาร์'],['🚗 ออกรถ',[],[],''],['🏠 ขึ้นบ้านใหม่',[6],[],'โบราณห้ามขึ้นบ้านใหม่วันเสาร์'],['💍 แต่งงาน',[3],[7],'โบราณเลี่ยงแต่งงานวันพุธ และ 7 ค่ำ'],['🙏 ทำบุญ',[],[],''],['💇 ตัดผม',[3],[],'โบราณห้ามตัดผมวันพุธ']];
-  const TAKSA_DAY = [0, 1, 2, 3, 6, 4, -1, 5]; // ราหูไม่มีวันเต็มวัน
-  function kalaDays(y, m, d){
-    let cs = y - 638; if (dayNo(y, m, d) < thaloengSok(cs)) cs--;
-    return {'ธงชัย': mod(cs * 10 + 2, 7), 'อธิบดี': mod(cs % 498 - 1, 7), 'อุบาทว์': mod(cs * 10 + 1, 7), 'โลกาวินาศ': mod(cs + 1119, 7)};
+  /* ================= ปฏิทินฤกษ์พรหมประสิทธิ์ ================= */
+  // สายหลวงพ่อฤาษี วัดท่าซุง: ดูวันคู่กับค่ำ ใช้ได้ทั้งขึ้นและแรม (ค่ำของแต่ละวัน เริ่มวันอาทิตย์)
+  // ถอดจากปฏิทินวัดท่าซุง 2569 วัดท่าขนุน 2570 และวัดเขาวง 2570 ตรวจครบทุกวันใน tests/check.mjs
+  const ROEK = [['อมฤตโชค','★★★',[8,3,9,2,4,1,5],'ดีที่สุด เหมาะกับงานทั่วไปที่อยากให้ราบรื่น'],['มหาสิทธิโชค','★★',[14,12,13,4,7,10,15],'เหมาะกับเรื่องสำคัญที่ต้องการผลเร็ว'],['สิทธิโชค','★',[11,5,14,10,9,11,4],'เหมาะกับงานระยะยาว']];
+  const RICH = [[],[],[13],[2],[],[1,11],[4]]; // มหาเศรษฐีฤกษ์ ตามปฏิทินวัดท่าขนุน
+  // use = ค่ำที่ฉบับนั้นนับเป็นวันฤกษ์ (ไม่ระบุ = ครบทั้งตาราง), bad = วันห้าม
+  const EDITION = {
+    ts: {n: 'วัดท่าซุง', use: [[8],[3,5,12],[9],[2],[4,7,9],[1,10,11,14],[5]], bad: [12,11,7,5,6,9,8]},
+    kn: {n: 'วัดท่าขนุน', bad: [12,11,7,3,6,9,8]},
+    kw: {n: 'วัดเขาวง', bad: [12,11,7,5,6,9,8]}
+  };
+  // [ชื่อ, วันที่ห้าม, เหตุผล, ข้อแนะนำ]
+  const PURPOSE = [['ทั่วไป',[],'',''],['🏪 เปิดร้าน เริ่มงาน',[],'',''],['🚗 ออกรถ',[],'','ออกรถวันพฤหัสบดี ให้เริ่มใช้วันอาทิตย์ หรือสลับกัน'],['🏠 ขึ้นบ้านใหม่',[0],'ห้ามขึ้นบ้านใหม่วันอาทิตย์','นิยมวันศุกร์'],['💍 แต่งงาน',[4,6],'ห้ามแต่งงานวันพฤหัสบดี และควรเลี่ยงวันเสาร์',''],['🙏 ทำบุญ',[],'','ทำบุญได้ทุกวัน รวมทั้งวันห้าม']];
+  let calEd = store.getItem('horaCalEd'); if (!EDITION[calEd]) calEd = 'ts';
+  function roekOf(dow, t, ed){
+    const E = EDITION[ed], use = !E.use || E.use[dow].includes(t.kham), hit = use ? ROEK.find(r => r[2][dow] === t.kham) : null;
+    const extra = use && !hit && !!E.use; // วันศุกร์ 14 ค่ำ มีเฉพาะฉบับวัดท่าซุง
+    return {name: hit ? hit[0] : extra ? 'วันฤกษ์' : '', star: hit ? hit[1] : extra ? '●' : '', tip: hit ? hit[3] : extra ? 'ทำการมงคลต่างๆ ได้' : '', rich: ed === 'kn' && RICH[dow].includes(t.kham), ban: E.bad[dow] === t.kham};
   }
-  function dayRule(y, m, d, pi = 0, who = P){
-    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), t = thaiDate(y, m, d), K = kalaDays(y, m, d), good = [], bad = [], own = [];
-    ['ธงชัย', 'อธิบดี'].forEach(k => { if (K[k] === dow) good.push('วัน' + k); });
-    ['อุบาทว์', 'โลกาวินาศ'].forEach(k => { if (K[k] === dow) bad.push('วัน' + k); });
-    for (const k in DITHI_GOOD) if (DITHI_GOOD[k][dow] === t.kham) good.push(k);
-    for (const k in DITHI_BAD) if (DITHI_BAD[k][dow] === t.kham) bad.push(k);
-    if (MAHASUN_M[t.month - 1] === t.kham || MAHASUN_S[sign(m, d, SID)] === t.kham) bad.push('ดิถีมหาสูญ');
-    const pu = PURPOSE[pi];
-    if (pu[1].includes(dow) || pu[2].includes(t.kham)) own.push(pu[3]);
-    if (who && TAKSA_DAY[mod(info(who).t + 7, 8)] === dow) own.push(`วัน${DAYS[dow]}เป็นกาลกิณีของคนเกิดวัน${TAKSA[info(who).t].n}`);
-    let lv = own.length ? 'bad' : good.length ? (bad.length ? 'mix' : good.length > 1 ? 'best' : 'good') : bad.length ? 'bad' : 'none';
-    if (pi === 5) lv = t.holy ? 'best' : 'good'; // ทำบุญได้ทุกวัน
-    return {dow, t, good, bad, own, lv, fest: festival(t)};
+  function dayRule(y, m, d, pi = 0, ed = calEd){
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), t = thaiDate(y, m, d), r = roekOf(dow, t, ed), pu = PURPOSE[pi], bad = [];
+    let sat5 = dow === 6 && t.kham === 5, lv = r.star ? r.star === '★★★' ? 'best' : 'good' : 'none';
+    if (r.ban) { lv = 'bad'; bad.push(dow === 5 || dow === 6 ? 'วันห้าม (ดิถีพิฆาต) ถือเป็นฤกษ์สร้างโบสถ์โดยเฉพาะ' : 'วันห้าม (ดิถีพิฆาต) ไม่ควรทำการมงคล'); }
+    if (sat5) { // ปฏิทินวัดท่าขนุนเตือนเฉพาะเสาร์ขึ้น 5 ค่ำ
+      const soft = ed === 'kn' && !t.wax; lv = soft ? 'mix' : 'bad';
+      bad.push(soft ? 'เสาร์แรม 5 ค่ำ วัดท่าซุงและวัดเขาวงถือเป็นวันเสาร์ห้า ห้ามงานมงคล' : 'วันเสาร์ห้า ห้ามทำการมงคลทุกอย่าง ยกเว้นพุทธาภิเษก');
+    }
+    if (pu[1].includes(dow)) { bad.push(pu[2]); lv = 'bad'; }
+    if (pi === 5) { bad.length = 0; lv = t.holy ? 'best' : 'good'; }
+    return {dow, t, r, bad, lv, fest: festival(t)};
   }
   function festival(t){
     if (!t.wax || t.kham !== 15) return !t.wax && t.kham === 1 && t.month === 8 && (t.second || yearType(t.cs) !== 1) ? 'วันเข้าพรรษา' : '';
@@ -1014,12 +1018,17 @@ document.addEventListener('DOMContentLoaded', function () {
     if (t.month === 8 && (t.second || !a)) return 'วันอาสาฬหบูชา';
     return t.month === 11 ? 'วันออกพรรษา' : t.month === 12 ? 'วันลอยกระทง' : '';
   }
-  const LV = {best: ['ดีมาก','good','★'], good: ['ดี','good','●'], mix: ['ก้ำกึ่ง','mid','◐'], bad: ['ควรเลี่ยง','bad','✕'], none: ['วันปกติ','muted','']};
+  const LV = {best: ['วันฤกษ์','good'], good: ['วันฤกษ์','good'], mix: ['ก้ำกึ่ง','mid'], bad: ['ไม่ควรทำการมงคล','bad'], none: ['วันธรรมดา','muted']};
+  const markOf = r => r.lv === 'bad' ? '✕' : cal.p === 5 ? (r.t.holy ? '★★★' : '') : r.r.star;
   let cal = null;
   const thDate = (y, m, d, o = {weekday: 'short', day: 'numeric', month: 'short'}) => new Date(y, m - 1, d).toLocaleDateString('th-TH', o);
   function dayDetail(y, m, d){
-    const r = dayRule(y, m, d, cal.p), L = LV[r.lv], li = (c, h, a) => a.length ? `<p><span class="${c}">${h}:</span> ${a.join(' · ')}</p>` : '';
-    return `<p><b>${thDate(y, m, d, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}</b> · <span class="${L[1]}">${L[0]}</span></p><p class="muted">${lunarText(r.t)}${r.t.holy ? ' · ☸ วันพระ' : ''}${r.fest ? ' · ' + r.fest : ''}</p>${li('good', 'ข้อดี', r.good)}${li('bad', 'ข้อควรระวัง', r.bad)}${li('bad', 'เฉพาะคุณหรือเรื่องนี้', r.own)}${!r.good.length && !r.bad.length && !r.own.length ? '<p>ไม่มีข้อเด่นหรือข้อห้ามตามตำราที่ใช้ ทำธุระได้ตามปกติ</p>' : ''}`;
+    const r = dayRule(y, m, d, cal.p), L = LV[r.lv], merit = cal.p === 5;
+    const mine = roekOf(r.dow, r.t, calEd), say = x => x.ban ? 'วันห้าม' : x.name || 'ไม่ใช่วันฤกษ์';
+    const other = Object.keys(EDITION).filter(k => k !== calEd).map(k => [EDITION[k].n, say(roekOf(r.dow, r.t, k))]).filter(x => x[1] !== say(mine));
+    return `<p><b>${thDate(y, m, d, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}</b></p><p class="muted">${lunarText(r.t)}${r.t.holy ? ' · ☸ วันพระ' : ''}${r.fest ? ' · ' + r.fest : ''}</p>
+      ${merit ? `<p class="good">${r.t.holy ? 'วันพระ เหมาะทำบุญเป็นพิเศษ' : 'ทำบุญได้ตามปกติ'}</p>` : `<p class="${L[1]}"><b>${r.r.star && r.lv !== 'bad' ? `${r.r.star} ${r.r.name}` : L[0]}</b></p>${r.r.tip && r.lv !== 'bad' ? `<p>${r.r.tip}</p>` : ''}${r.r.rich && r.lv !== 'bad' ? '<p>💰 มหาเศรษฐีฤกษ์</p>' : ''}${r.lv === 'none' ? '<p>ไม่ใช่วันฤกษ์และไม่ใช่วันห้าม</p>' : ''}${r.bad.map(b => `<p class="bad">${b}</p>`).join('')}`}
+      ${PURPOSE[cal.p][3] ? `<p>💡 ${PURPOSE[cal.p][3]}</p>` : ''}${other.length && !merit ? `<p class="muted">ฉบับอื่นในสายเดียวกัน: ${other.map(x => `${x[0]} ${x[1]}`).join(' · ')}</p>` : ''}`;
   }
   function renderCal(){
     const out = $('#calOut'); if (!out) return;
@@ -1028,23 +1037,30 @@ document.addEventListener('DOMContentLoaded', function () {
     const first = new Date(Date.UTC(cal.y, cal.m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(cal.y, cal.m, 0)).getUTCDate();
     if (cal.d > days) cal.d = days;
     const best = [];
-    for (let i = 0; i < 90 && best.length < 5; i++) { const x = new Date(ty, tm - 1, td + i), a = [x.getFullYear(), x.getMonth() + 1, x.getDate()], r = dayRule(...a, cal.p); if (cal.p === 5 ? r.t.holy : r.lv === 'best' || r.lv === 'good') best.push([a, r]); }
-    out.innerHTML = `<div class="card"><b>จะทำเรื่องอะไร</b><div class="chips" id="calP">${PURPOSE.map((p, i) => `<button type="button" data-p="${i}" aria-pressed="${i === cal.p}">${p[0]}</button>`).join('')}</div>
-        <h3>วันแนะนำที่ใกล้ที่สุด</h3>${best.length ? `<div class="chips">${best.map(([a, r]) => `<button type="button" data-day="${a.join('-')}">${LV[r.lv][2]} ${thDate(...a)}</button>`).join('')}</div>` : '<p class="muted">ไม่มีวันที่เข้าเกณฑ์ใน 90 วันนี้ ลองดูวันปกติที่ไม่มีข้อห้ามแทน</p>'}
-        ${P ? '' : '<p class="muted">ใส่วันเกิดที่หน้าแรก เพื่อตัดวันกาลกิณีของคุณออกให้ด้วย</p>'}</div>
+    for (let i = 0; i < 120 && best.length < 5; i++) {
+      const x = new Date(ty, tm - 1, td + i), a = [x.getFullYear(), x.getMonth() + 1, x.getDate()], r = dayRule(...a, cal.p);
+      if (cal.p === 5 ? r.t.holy : (r.lv === 'best' || r.lv === 'good') && (cal.p !== 2 || r.dow === 0 || r.dow === 4)) best.push([a, r]);
+    }
+    out.innerHTML = `<p class="muted">สายหลวงพ่อฤาษี วัดท่าซุง · ฤกษ์ใช้ได้ตลอดวัน</p><div class="card"><b>จะทำเรื่องอะไร</b><div class="chips" id="calP">${PURPOSE.map((p, i) => `<button type="button" data-p="${i}" aria-pressed="${i === cal.p}">${p[0]}</button>`).join('')}</div>
+        <h3>${cal.p === 5 ? 'วันพระที่ใกล้ที่สุด' : 'วันฤกษ์ที่ใกล้ที่สุด'}</h3>${best.length ? `<div class="chips">${best.map(([a, r]) => `<button type="button" data-day="${a.join('-')}">${thDate(...a)} <span class="mid">${cal.p === 5 ? '☸' : r.r.star}</span></button>`).join('')}</div>` : '<p class="muted">ไม่มีวันฤกษ์ที่ตรงกับเรื่องนี้ใน 120 วัน</p>'}
+        ${PURPOSE[cal.p][3] || PURPOSE[cal.p][2] ? `<p class="muted" style="margin-bottom:0">💡 ${[PURPOSE[cal.p][2], PURPOSE[cal.p][3]].filter(Boolean).join(' · ')}</p>` : ''}</div>
       <div class="card"><div class="cal-head"><button type="button" class="btn ghost small" data-mv="-1" aria-label="เดือนก่อน">‹</button><b>${new Date(cal.y, cal.m - 1, 1).toLocaleDateString('th-TH', {month: 'long', year: 'numeric'})}</b><button type="button" class="btn ghost small" data-mv="1" aria-label="เดือนถัดไป">›</button></div>
         <div class="cal">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x => `<span class="muted">${x}</span>`).join('')}${'<i></i>'.repeat(first)}${Array.from({length: days}, (_, i) => {
-          const d = i + 1, r = dayRule(cal.y, cal.m, d, cal.p), L = LV[r.lv], today = cal.y === ty && cal.m === tm && d === td;
-          return `<button type="button" data-day="${cal.y}-${cal.m}-${d}" class="${r.lv}${today ? ' today' : ''}" aria-pressed="${d === cal.d}" aria-label="${thDate(cal.y, cal.m, d)} ${L[0]} ${lunarText(r.t)}${r.t.holy ? ' วันพระ' : ''}"><b>${d}</b><small>${r.t.wax ? 'ข' : 'ร'}${r.t.kham}${r.t.holy ? '☸' : ''}</small><em class="${L[1]}">${L[2]}</em></button>`;
+          const d = i + 1, r = dayRule(cal.y, cal.m, d, cal.p), today = cal.y === ty && cal.m === tm && d === td;
+          return `<button type="button" data-day="${cal.y}-${cal.m}-${d}" class="${r.lv === 'good' && cal.p === 5 ? 'none' : r.lv}${today ? ' today' : ''}" aria-pressed="${d === cal.d}" aria-label="${thDate(cal.y, cal.m, d)} ${r.lv === 'bad' ? LV.bad[0] : r.r.name || LV[r.lv][0]} ${lunarText(r.t)}${r.t.holy ? ' วันพระ' : ''}"><b>${d}</b><small>${r.t.wax ? 'ข' : 'ร'}${r.t.kham}${r.t.holy ? '☸' : ''}</small><em class="${LV[r.lv][1]}">${markOf(r)}</em></button>`;
         }).join('')}</div>
-        <p class="muted">★ ดีมาก · ● ดี · ◐ ก้ำกึ่ง · ✕ ควรเลี่ยง · ☸ วันพระ · ข = ขึ้น ร = แรม</p>
+        <p class="muted">★★★ อมฤตโชค · ★★ มหาสิทธิโชค · ★ สิทธิโชค${calEd === 'ts' ? ' · ● วันฤกษ์' : ''} · ✕ ห้าม · ☸ วันพระ · ข = ขึ้น ร = แรม</p>
         <div class="lg-read" id="calRead" role="status">${dayDetail(cal.y, cal.m, cal.d)}</div></div>
-      <details class="card"><summary>ใช้เกณฑ์อะไรบ้าง</summary><p>กาลโยคประจำปี (ธงชัย อธิบดี อุบาทว์ โลกาวินาศ) เปลี่ยนวันเถลิงศกราว 16 เมษายน ร่วมกับดิถีโชค 5 แบบ ดิถีพิฆาต ทักทิน มหาสูญ ข้อห้ามโบราณตามเรื่องที่ทำ และวันกาลกิณีของคุณ</p>
-        <p class="muted">วันพระปี 2569–2571 ตรวจตรงกับ ${SRC('https://horaworld.com/wanpra/2570', 'ปฏิทินที่เผยแพร่')}ทุกวัน หากมีประกาศทางการต่างไปให้ยึดประกาศ · ตารางดิถีเทียบ ${SRC('https://www.dooroek.com/roek.php', 'dooroek')} และ ${SRC('https://today.line.me/th/v3/article/MLGJ3ry', 'LINE TODAY')} ข้อที่ตำราไม่ตรงกันไม่ได้นำมาใช้ · ข้อห้ามโบราณจาก ${SRC('https://www.silpa-mag.com/?p=82913', 'ศิลปวัฒนธรรม')} · ฤกษ์พิธีใหญ่ควรถามผู้รู้ที่ครอบครัวนับถืออีกครั้ง</p></details>`;
+      <div class="card"><b>ยึดตามปฏิทินของ</b><div class="chips" id="calE">${Object.entries(EDITION).map(([k, e]) => `<button type="button" data-ed="${k}" aria-pressed="${k === calEd}">${e.n}</button>`).join('')}</div>
+        <p class="muted" style="margin-bottom:0">${{ts: 'ฉบับวัดท่าซุงคัดวันฤกษ์น้อยกว่า และมีวันศุกร์ 14 ค่ำเพิ่ม', kn: 'ฉบับวัดท่าขนุนใช้ครบทั้งตาราง มีมหาเศรษฐีฤกษ์ และห้ามวันพุธ 3 ค่ำแทน 5 ค่ำ', kw: 'ฉบับวัดเขาวงใช้ครบทั้งตาราง และห้ามวันพุธ 5 ค่ำ'}[calEd]}</p></div>
+      <details class="card"><summary>ตารางฤกษ์และที่มา</summary><div class="tbl-wrap"><table><tr><th>วัน</th>${ROEK.map(r => `<th>${r[0]}</th>`).join('')}<th>ห้าม</th></tr>${DAYS.map((n, i) => `<tr><td>${n}</td>${ROEK.map(r => { const on = !EDITION[calEd].use || EDITION[calEd].use[i].includes(r[2][i]); return `<td${on ? '' : ' class="muted" style="text-decoration:line-through"'}>${r[2][i]}</td>`; }).join('')}<td class="bad">${EDITION[calEd].bad[i]}</td></tr>`).join('')}</table></div>
+        <p class="muted">ตัวเลขคือค่ำ ใช้ได้ทั้งข้างขึ้นและข้างแรม ยกเว้นวันเสาร์ 5 ค่ำ (เสาร์ห้า) ใช้เฉพาะพุทธาภิเษก${calEd === 'ts' ? ' เลขที่ขีดทิ้งคือวันที่ปฏิทินวัดท่าซุงไม่ได้ทำเครื่องหมาย และเพิ่มวันศุกร์ 14 ค่ำ' : ''}</p>
+        <p class="muted">ที่มา: ${SRC('https://www.watthasung.com/wat/viewthread.php?tid=3201', 'วัดท่าซุง 2569')} · ${SRC('https://www.watthakhanun.com/calendar/', 'วัดท่าขนุน 2570')} · ${SRC('https://www.tontham.com/post/wan-phra-calendar-2570-phromprasit', 'วัดเขาวง 2570 (อ้างโดยต้นธรรม)')} ตรวจตรงกันทุกวัน · ปีอื่นคำนวณจากกฎเดียวกัน งานสำคัญควรเทียบกับปฏิทินที่วัดประกาศ</p></details>`;
   }
   on('#calOut', 'click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.p) cal.p = +b.dataset.p;
+    else if (b.dataset.ed) { calEd = b.dataset.ed; try { store.setItem('horaCalEd', calEd); } catch (err) {} }
     else if (b.dataset.mv) { const x = new Date(cal.y, cal.m - 1 + +b.dataset.mv, 1); if (x.getFullYear() < 1900 || x.getFullYear() > 2075) return; cal.y = x.getFullYear(); cal.m = x.getMonth() + 1; cal.d = 1; }
     else if (b.dataset.day) [cal.y, cal.m, cal.d] = b.dataset.day.split('-').map(Number);
     renderCal();
@@ -1976,7 +1992,6 @@ document.addEventListener('DOMContentLoaded', function () {
   // ปฏิทินจันทรคติไทยตามเกณฑ์ของปฏิทินที่ประกาศใช้ ตรวจกับปฏิทินที่ตีพิมพ์ใน tests/check.mjs
   // ปีจันทรคติเริ่มขึ้น 1 ค่ำ เดือน 5: ปกติ 354 วัน, อธิกวาร 355 (เดือน 7 มี 30 วัน), อธิกมาส 384 (เดือน 8 สองหน)
   const dayNo = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5;
-  const thaloengSok = cs => Math.floor((cs * 292207 + 373) / 800) - 506979 + dayNo(2026, 4, 16); // วันเปลี่ยนจุลศักราช (สุริยยาตร์)
   // ชนิดปี จ.ศ. 1261–1438: 0 ปกติ, 1 อธิกมาส, 2 อธิกวาร (ตารางจาก thai-astrology, MIT License, © 2026 Kongesque)
   const YEAR_TYPES = '1010210012100102102101001021012010210210100101201021021001210010210100120120101021001010210210100120120101201021010012010210102100101021201021010012010102102100121001021010210012';
   const yearType = cs => +YEAR_TYPES[cs - 1261] || 0;
@@ -2113,7 +2128,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $('#whoName').textContent = P.name || 'ดวงของคุณ';
     $('#whoSub').textContent = 'เกิด ' + new Date(y, m - 1, d).toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: 'numeric'}) + (P.time ? ' · ' + P.time + ' น.' : '');
     // แนะนำตามช่วงเวลา: เช้าชวนดูฝัน ปลายปี/ต้นปีชวนดูปีชง
-    const now = new Date(), items = [['graph', '📈 กราฟชีวิต'], ['pair', '💞 ดวงคู่'], ['cal', '📅 วันดี'], ['lucky', '🍀 เลขเด็ด'], ['boost', '🪷 เสริมดวง'], ['check', '📱 เบอร์มงคล']];
+    const now = new Date(), items = [['graph', '📈 กราฟชีวิต'], ['pair', '💞 ดวงคู่'], ['cal', '📅 ฤกษ์ดี'], ['lucky', '🍀 เลขเด็ด'], ['boost', '🪷 เสริมดวง'], ['check', '📱 เบอร์มงคล']];
     if (now.getHours() >= 4 && now.getHours() < 11) items.push(['dream', '🌙 เมื่อคืนฝันว่าอะไร']);
     if (now.getMonth() === 11 || now.getMonth() < 2) items.push(['chinese', '🐉 เช็กปีชง']);
     items.push(['seven', '🔢 พื้นดวง'], ['taksa', '🪐 ตรวจชื่อ'], ['tarot', '🃏 ถามไพ่'], ['zodiac', '♈ ราศี']);

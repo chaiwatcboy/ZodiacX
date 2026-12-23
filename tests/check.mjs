@@ -42,7 +42,7 @@ for (const [t, want] of [[0,'1 3 4 8 6'],[1,'2 4 7 6 1'],[2,'3 7 5 1 2'],[3,'4 5
 // ปฏิทินจันทรคติ: เทียบวันพระและวันเพ็ญที่ตีพิมพ์ (horaworld 2569-2571, MyHora 2443 2540 2557, MyHora 2487, hora.in.th 2533)
 const part = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
 const L = new Function(`const mod = (a, n) => ((a % n) + n) % n; const TMONTH = [];
-  ${part('  // ปฏิทินจันทรคติไทยตามเกณฑ์', '  function autoFillLunar(){')} return { thaiDate, thaiLunar, thaloengSok, dayNo };`)();
+  ${part('  // ปฏิทินจันทรคติไทยตามเกณฑ์', '  function autoFillLunar(){')} return { thaiDate, thaiLunar };`)();
 const check = (name, got, want) => { const ok = got === want; if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : `${got}\n ควรเป็น ${want}`); };
 const HOLY = {
   2026: '3/1 11/1 18/1 26/1 2/2 10/2 16/2 24/2 3/3 11/3 18/3 26/3 2/4 10/4 16/4 24/4 1/5 9/5 16/5 24/5 31/5 8/6 14/6 22/6 29/6 7/7 14/7 22/7 29/7 6/8 13/8 21/8 28/8 5/9 11/9 19/9 26/9 4/10 11/10 19/10 26/10 3/11 9/11 17/11 24/11 2/12 9/12 17/12 24/12',
@@ -59,23 +59,23 @@ const FULL = { // วันขึ้น 15 ค่ำ ตามลำดับเ
   2014: '15/1=2 14/2=3 15/3=4 14/4=5 13/5=6 12/6=7 11/7=8 10/8=9 8/9=10 8/10=11 6/11=12 6/12=1'
 };
 for (const y in FULL) check(`วันเพ็ญ พ.ศ. ${+y + 543}`, days(+y).map(d => [d, L.thaiDate(...d)]).filter(([, t]) => t.wax && t.kham === 15).map(([d, t]) => `${d[2]}/${d[1]}=${t.month}`).join(' '), FULL[y]);
-check('เถลิงศก 2570', L.thaloengSok(1389), L.dayNo(2027, 4, 16));
 
-// วันดี: เทียบรายการที่เผยแพร่ (LINE TODAY 2570, Bangkok Motorhaus ม.ค. 2570)
-const R = new Function(`const mod = (a, n) => ((a % n) + n) % n; const TMONTH = [], P = null, DAYS = [], TAKSA = [], info = () => {};
-  ${part('  const TROP =', '  /* ================= สุ่มแบบคงที่รายวัน')}
-  ${part('  // ปฏิทินจันทรคติไทยตามเกณฑ์', '  function autoFillLunar(){')}
-  ${part('  // ค่ำของแต่ละวัน เริ่มวันอาทิตย์', '  const LV = {best')} return { dayRule, festival };`)();
-const with_ = (y, k) => days(y).map(d => [d, R.dayRule(...d)]).filter(([, r]) => r.good.includes(k) || r.bad.includes(k) || r.fest === k).map(([d]) => `${d[2]}/${d[1]}`).join(' ');
-// LINE TODAY ตัดวันที่ตรงกับดิถีมหาสูญออก
-const sun = with_(2027, 'ดิถีมหาสูญ').split(' ');
-check('อำมฤตโชค 2570', with_(2027, 'อำมฤตโชค').split(' ').filter(x => !sun.includes(x)).join(' '), '8/1 25/1 14/2 2/3 16/3 27/3 21/5 7/6 22/7 27/7 4/8 7/8 1/10 18/10 1/11 21/11 2/12 7/12 18/12');
-const jan = k => with_(2027, k).split(' ').filter(x => x.endsWith('/1')).map(x => +x.split('/')[0]).join(' ');
-check('ดิถีพิฆาต ม.ค. 2570', jan('ดิถีพิฆาต'), '1 2 4 15 16 18 28');
-check('ราชาโชค ม.ค. 2570', jan('ราชาโชค'), '8 13 25');
-check('ธงชัย ม.ค. 2570', jan('วันธงชัย'), '4 11 18 25');
-check('อุบาทว์ ม.ค. 2570', jan('วันอุบาทว์'), '3 10 17 24 31');
-check('ธงชัยหลังเถลิงศก', with_(2027, 'วันธงชัย').split(' ').filter(x => x.endsWith('/5')).join(' '), '6/5 13/5 20/5 27/5');
+// ฤกษ์พรหมประสิทธิ์: เทียบปฏิทินของวัดทุกวันทั้งปี (มี.ค. = ช่องที่ 3 ฯลฯ คั่นเดือนด้วย |)
+const R = new Function(`const TMONTH = [], store = { getItem: () => null };
+  ${part('  // ปฏิทินจันทรคติไทยตามเกณฑ์', '  function autoFillLunar(){').replace(/const mod[^\n]*\n/, '')} const mod = (a, n) => ((a % n) + n) % n;
+  ${part('  // สายหลวงพ่อฤาษี', '  const LV = {best')} return { dayRule, festival, roekOf, thaiDate };`)();
+const pick = (y, f) => Array.from({ length: 12 }, (_, m) => days(y).filter(d => d[1] === m + 1).map(d => [d[2], f(...d)]).filter(x => x[1]).map(x => x[0] + (x[1] === true ? '' : x[1])).join(' ')).join('|');
+const slot = (ed, f) => (y, m, d) => { const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), t = R.thaiDate(y, m, d); return f(R.roekOf(w, t, ed), t, w); };
+const mark = { 'อมฤตโชค': 'A', 'มหาสิทธิโชค': 'M', 'สิทธิโชค': 'S' };
+check('วัดท่าซุง 2569 วันฤกษ์', pick(2026, slot('ts', r => !!r.name)), '2 11 22 27|4 7 13 18 21 27|12 13 23 30|3 9 17 23|4 15 24|4 9 18 23|1 4 10 23 24|3 10 14 20 31|11 14 25|4 15 20 28 31|6 11 14 20|3 4 14 21 25 31');
+check('วัดท่าซุง 2569 วันห้าม', pick(2026, slot('ts', r => r.ban)), '||10 15 27|13 27|6 7 9||21 26|7 24|2 3 5 16 17 19|||1 6 18');
+check('วัดท่าขนุน 2570', pick(2027, slot('kn', (r, t, w) => (mark[r.name] || '') + (r.rich ? 'R' : '') + (r.ban ? 'X' : '') + (t.holy ? 'p' : ''))), '1p 4X 7p 8AR 14M 15p 18X 22p 25A 28X 30Xp|6Mp 10M 14Ap 21p 24X 25A|1p 2A 3S 7Mp 10X 11A 15p 16A 17S 21M 22p 24AR 27A 30p|2SR 6p 10SR 13X 14p 15S 16M 18X 20S 21p 26S 29p 30X|2S 3M 4MR 5p 10S 13p 14X 16S 17M 18MR 20p 21AR 27M 28p 31X|4p 7A 10X 12Xp 19Mp 23M 27Ap|3p 7M 11Ap 18p 21X 22A 26p 27A 28S|1M 2p 4AR 7A 10p 13SR 17p 21SR 24X 25p 26S 27M 29X 31Sp|4SR 7X 8p 9S 10M 12X 14S 15p 20S 23p 24X 26S 27M 28MR 30p|1AR 7M 8p 11X 15p 18A 21X 23Xp 29p|1A 4X 6Xp 13Mp 17M 21Ap 28p|1X 2A 6p 7A 8S 12M 13p 15AR 18A 21p 24SR 27p 29AR');
+check('วัดเขาวง 2570 วันฤกษ์', pick(2027, slot('kw', r => !!r.name)), '8 14 25|6 10 14 25|2 3 7 11 16 17 21 24 27|2 10 15 16 20 26|2 3 4 10 16 17 18 21 27|7 19 23 27|7 11 22 27 28|1 4 7 13 21 26 27 31|4 9 10 14 20 26 27 28|1 7 18|1 13 17 21|2 7 8 12 15 18 24 29');
+check('วัดเขาวง 2570 วันเสีย', pick(2027, slot('kw', r => r.ban)), '4 18 27 28 30|||13 18 30|14 31|9 10 12||24 29|7 12 24|11 20 21 23|3 4 6|');
+check('เสาร์ห้า ท่าซุง', pick(2026, (y, m, d) => { const r = R.dayRule(y, m, d, 0, 'ts'); return r.dow === 6 && r.t.kham === 5 && r.lv === 'bad'; }), '|7 21|||||4|||31|14|');
+check('ห้ามขึ้นบ้านใหม่วันอาทิตย์', days(2027).every(d => { const r = R.dayRule(...d, 3, 'kw'); return r.dow !== 0 || r.lv === 'bad'; }), true);
+check('ห้ามแต่งงานวันพฤหัสบดี', days(2027).every(d => { const r = R.dayRule(...d, 4, 'ts'); return r.dow !== 4 || r.lv === 'bad'; }), true);
+const with_ = (y, k) => days(y).filter(d => R.dayRule(...d).fest === k).map(d => `${d[2]}/${d[1]}`).join(' ');
 for (const [n, a, b] of [['วันมาฆบูชา', '3/3', '21/2'], ['วันวิสาขบูชา', '31/5', '20/5'], ['วันอาสาฬหบูชา', '29/7', '18/7'], ['วันเข้าพรรษา', '30/7', '19/7'], ['วันออกพรรษา', '26/10', '15/10'], ['วันลอยกระทง', '24/11', '13/11']]) {
   check(n + ' 2569', with_(2026, n), a); check(n + ' 2570', with_(2027, n), b);
 }
