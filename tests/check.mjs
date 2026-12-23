@@ -63,13 +63,16 @@ for (const y in FULL) check(`วันเพ็ญ พ.ศ. ${+y + 543}`, days(+
 // ฤกษ์พรหมประสิทธิ์: เทียบปฏิทินของวัดทุกวันทั้งปี (มี.ค. = ช่องที่ 3 ฯลฯ คั่นเดือนด้วย |)
 const R = new Function(`const TMONTH = [], store = { getItem: () => null };
   ${part('  // ปฏิทินจันทรคติไทยตามเกณฑ์', '  function autoFillLunar(){').replace(/const mod[^\n]*\n/, '')} const mod = (a, n) => ((a % n) + n) % n;
-  ${part('  // สายหลวงพ่อฤาษี', '  const LV = {best')} return { dayRule, festival, roekOf, thaiDate };`)();
+  ${part('  // สายหลวงพ่อฤาษี', '  const LV = {best')} return { dayRule, festival, roekOf, thaiDate, templeOn };`)();
 const pick = (y, f) => Array.from({ length: 12 }, (_, m) => days(y).filter(d => d[1] === m + 1).map(d => [d[2], f(...d)]).filter(x => x[1]).map(x => x[0] + (x[1] === true ? '' : x[1])).join(' ')).join('|');
 const slot = (ed, f) => (y, m, d) => { const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), t = R.thaiDate(y, m, d); return f(R.roekOf(w, t, ed), t, w); };
 const mark = { 'อมฤตโชค': 'A', 'มหาสิทธิโชค': 'M', 'สิทธิโชค': 'S' };
 check('วัดท่าซุง 2569 วันฤกษ์', pick(2026, slot('ts', r => !!r.name)), '2 11 22 27|4 7 13 18 21 27|12 13 23 30|3 9 17 23|4 15 24|4 9 18 23|1 4 10 23 24|3 10 14 20 31|11 14 25|4 15 20 28 31|6 11 14 20|3 4 14 21 25 31');
 check('วัดท่าซุง 2569 วันห้าม', pick(2026, slot('ts', r => r.ban)), '||10 15 27|13 27|6 7 9||21 26|7 24|2 3 5 16 17 19|||1 6 18');
 check('วัดท่าขนุน 2570', pick(2027, slot('kn', (r, t, w) => (mark[r.name] || '') + (r.rich ? 'R' : '') + (r.ban ? 'X' : '') + (t.holy ? 'p' : ''))), '1p 4X 7p 8AR 14M 15p 18X 22p 25A 28X 30Xp|6Mp 10M 14Ap 21p 24X 25A|1p 2A 3S 7Mp 10X 11A 15p 16A 17S 21M 22p 24AR 27A 30p|2SR 6p 10SR 13X 14p 15S 16M 18X 20S 21p 26S 29p 30X|2S 3M 4MR 5p 10S 13p 14X 16S 17M 18MR 20p 21AR 27M 28p 31X|4p 7A 10X 12Xp 19Mp 23M 27Ap|3p 7M 11Ap 18p 21X 22A 26p 27A 28S|1M 2p 4AR 7A 10p 13SR 17p 21SR 24X 25p 26S 27M 29X 31Sp|4SR 7X 8p 9S 10M 12X 14S 15p 20S 23p 24X 26S 27M 28MR 30p|1AR 7M 8p 11X 15p 18A 21X 23Xp 29p|1A 4X 6Xp 13Mp 17M 21Ap 28p|1X 2A 6p 7A 8S 12M 13p 15AR 18A 21p 24SR 27p 29AR');
+// งานวัดเขาวง 2570 จากภาพปฏิทินของวัด (c = สวดพระคาถาเงินล้าน, t = งานอื่น) และปีอื่นต้องไม่มี
+check('งานวัดเขาวง 2570', pick(2027, (y, m, d) => R.templeOn(y, m, d).map(e => e[3] === '📿' ? 'c' : 't').join('')), '1t 9c|13c|13c 27t|10c|8c 23t 24t 25t 26t 27t 28t 29t 30t 31t|1t 13c|10c|7tc|11c|9c 16t|13c|11c 18t 31t');
+check('งานวัดเขาวง ปีอื่น', [2026, 2028].map(y => pick(y, (...a) => R.templeOn(...a).length > 0).replace(/\|/g, '')).join(''), '');
 // วัดเขาวง: อ่านจากภาพปฏิทินของวัดครบ 12 เดือน ('5' = จุดม่วงวันเสาร์ห้า)
 // ภาพต่างจากกฎสองจุด น่าจะพิมพ์คลาด: 2 เม.ย. ไม่มีจุดมหาเศรษฐี (ศุกร์ 11 ค่ำวันอื่นมี) และ 4 ก.ย. พิมพ์สองดาว (เสาร์ 4 ค่ำวันอื่นหนึ่งดาว)
 check('วัดเขาวง 2570', pick(2027, slot('kw', (r, t, w) => w === 6 && t.kham === 5 ? '5' : (mark[r.name] || '') + (r.rich ? 'R' : '') + (r.ban ? 'X' : ''))), '4X 8AR 14M 18X 25A 27X 28X 30X|6M 10M 14A 25A|2A 3S 7M 11A 16A 17S 21M 24AR 275|2SR 10SR 13X 15S 16M 18X 20S 26S 30X|2S 3M 4MR 10S 14X 16S 17M 18MR 21AR 27M 31X|7A 9X 10X 12X 19M 23M 27A|7M 11A 22A 27A 28S|1M 4AR 75 13SR 21SR 24X 26S 27M 29X 31S|4SR 7X 9S 10M 12X 14S 20S 24X 26S 27M 28MR|1AR 7M 11X 18A 20X 21X 23X|1A 3X 4X 6X 13M 17M 21A|2A 7A 8S 12M 15AR 185 24SR 29AR');
