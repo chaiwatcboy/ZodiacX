@@ -994,6 +994,8 @@ document.addEventListener('DOMContentLoaded', function () {
   };
   // วันที่ปฏิทินวัดท่าซุงวงไว้เองนอกกฎ: อาทิตย์ 15 ค่ำวันอื่นในปี 2569-2570 ไม่ได้วง
   const TS_MARK = {'2027-2-21': 'ปฏิทินวัดท่าซุง 2570 วงวันนี้เป็นวันฤกษ์ ตรงกับวันมาฆบูชา แต่ไม่อยู่ในตารางฤกษ์ปกติ'};
+  // กำหนดการสวดพระคาถาเงินล้านของวัดเขาวง 2570 เป็นงานของวัด ไม่เกี่ยวกับฤกษ์ (ปีอื่นต้องรอวัดประกาศ)
+  const CHANT = ['2027-1-9','2027-2-13','2027-3-13','2027-4-10','2027-5-8','2027-6-13','2027-7-10','2027-8-7','2027-9-11','2027-10-9','2027-11-13','2027-12-11'];
   // [ชื่อ, วันที่ห้าม, เหตุผล, ข้อแนะนำ]
   const PURPOSE = [['ทั่วไป',[],'',''],['🏪 เปิดร้าน เริ่มงาน',[],'',''],['🚗 ออกรถ',[],'','ออกรถวันพฤหัสบดี ให้เริ่มใช้วันอาทิตย์ หรือสลับกัน'],['🏠 ขึ้นบ้านใหม่',[0],'ห้ามขึ้นบ้านใหม่วันอาทิตย์','นิยมวันศุกร์'],['💍 แต่งงาน',[4,6],'ห้ามแต่งงานวันพฤหัสบดี และควรเลี่ยงวันเสาร์',''],['🙏 ทำบุญ',[],'','ทำบุญได้ทุกวัน รวมทั้งวันห้าม']];
   let calEd = store.getItem('horaCalEd'); if (!EDITION[calEd]) calEd = 'ts';
@@ -1031,7 +1033,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const r = dayRule(y, m, d, cal.p), L = LV[r.lv], merit = cal.p === 5;
     const mine = roekOf(r.dow, r.t, calEd), say = x => x.ban ? 'วันห้าม' : x.name || 'ไม่ใช่วันฤกษ์';
     const other = Object.keys(EDITION).filter(k => k !== calEd).map(k => [EDITION[k].n, say(roekOf(r.dow, r.t, k))]).filter(x => x[1] !== say(mine));
-    return `<p><b>${thDate(y, m, d, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}</b></p><p class="muted">${lunarText(r.t)}${r.t.holy ? ' · ☸ วันพระ' : ''}${r.fest ? ' · ' + r.fest : ''}</p>
+    return `<p><b>${thDate(y, m, d, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}</b></p><p class="muted">${lunarText(r.t)}${r.t.holy ? ' · ☸ วันพระ' : ''}${r.fest ? ' · ' + r.fest : ''}</p>${CHANT.includes(`${y}-${m}-${d}`) ? '<p>📿 วัดเขาวง (ถ้ำนารายณ์) จ.สระบุรี มีกำหนดสวดพระคาถาเงินล้าน ควรสอบถามเวลากับวัดก่อนไป</p>' : ''}
       ${merit ? `<p class="good">${r.t.holy ? 'วันพระ เหมาะทำบุญเป็นพิเศษ' : 'ทำบุญได้ตามปกติ'}</p>` : `<p class="${L[1]}"><b>${r.r.star && r.lv !== 'bad' ? `${r.r.star} ${r.r.name}` : L[0]}</b></p>${r.r.tip && r.lv !== 'bad' ? `<p>${r.r.tip}</p>` : ''}${r.r.rich && r.lv !== 'bad' ? '<p>💰 มหาเศรษฐีฤกษ์</p>' : ''}${r.r.note && r.lv !== 'bad' ? `<p>ปฏิทินวัดเขาวงกำกับว่า “${r.r.note}”</p>` : ''}${r.lv === 'none' ? '<p>ไม่ใช่วันฤกษ์และไม่ใช่วันห้าม</p>' : ''}${r.bad.map(b => `<p class="bad">${b}</p>`).join('')}`}
       ${PURPOSE[cal.p][3] ? `<p>💡 ${PURPOSE[cal.p][3]}</p>` : ''}${other.length && !merit ? `<p class="muted">ฉบับอื่นในสายเดียวกัน: ${other.map(x => `${x[0]} ${x[1]}`).join(' · ')}</p>` : ''}`;
   }
@@ -1046,15 +1048,17 @@ document.addEventListener('DOMContentLoaded', function () {
       const x = new Date(ty, tm - 1, td + i), a = [x.getFullYear(), x.getMonth() + 1, x.getDate()], r = dayRule(...a, cal.p);
       if (cal.p === 5 ? r.t.holy : (r.lv === 'best' || r.lv === 'good') && (cal.p !== 2 || r.dow === 0 || r.dow === 4)) best.push([a, r]);
     }
+    const chant = CHANT.map(k => k.split('-').map(Number)).find(a => new Date(a[0], a[1] - 1, a[2]) >= new Date(ty, tm - 1, td));
     out.innerHTML = `<p class="muted">สายหลวงพ่อฤาษี วัดท่าซุง · ฤกษ์ใช้ได้ตลอดวัน</p><div class="card"><b>จะทำเรื่องอะไร</b><div class="chips" id="calP">${PURPOSE.map((p, i) => `<button type="button" data-p="${i}" aria-pressed="${i === cal.p}">${p[0]}</button>`).join('')}</div>
         <h3>${cal.p === 5 ? 'วันพระที่ใกล้ที่สุด' : 'วันฤกษ์ที่ใกล้ที่สุด'}</h3>${best.length ? `<div class="chips">${best.map(([a, r]) => `<button type="button" data-day="${a.join('-')}">${thDate(...a)} <span class="mid">${cal.p === 5 ? '☸' : r.r.star}</span></button>`).join('')}</div>` : '<p class="muted">ไม่มีวันฤกษ์ที่ตรงกับเรื่องนี้ใน 120 วัน</p>'}
+        ${chant ? `<h3>สวดพระคาถาเงินล้าน วัดเขาวง</h3><div class="chips"><button type="button" data-day="${chant.join('-')}">📿 ${thDate(...chant)}</button></div>` : ''}
         ${PURPOSE[cal.p][3] || PURPOSE[cal.p][2] ? `<p class="muted" style="margin-bottom:0">💡 ${[PURPOSE[cal.p][2], PURPOSE[cal.p][3]].filter(Boolean).join(' · ')}</p>` : ''}</div>
       <div class="card"><div class="cal-head"><button type="button" class="btn ghost small" data-mv="-1" aria-label="เดือนก่อน">‹</button><b>${new Date(cal.y, cal.m - 1, 1).toLocaleDateString('th-TH', {month: 'long', year: 'numeric'})}</b><button type="button" class="btn ghost small" data-mv="1" aria-label="เดือนถัดไป">›</button></div>
         <div class="cal">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x => `<span class="muted">${x}</span>`).join('')}${'<i></i>'.repeat(first)}${Array.from({length: days}, (_, i) => {
           const d = i + 1, r = dayRule(cal.y, cal.m, d, cal.p), today = cal.y === ty && cal.m === tm && d === td;
-          return `<button type="button" data-day="${cal.y}-${cal.m}-${d}" class="${r.lv === 'good' && cal.p === 5 ? 'none' : r.lv}${today ? ' today' : ''}" aria-pressed="${d === cal.d}" aria-label="${thDate(cal.y, cal.m, d)} ${r.lv === 'bad' ? LV.bad[0] : r.r.name || LV[r.lv][0]} ${lunarText(r.t)}${r.t.holy ? ' วันพระ' : ''}"><b>${d}</b><small>${r.t.wax ? 'ข' : 'ร'}${r.t.kham}${r.t.holy ? '☸' : ''}${r.r.rich && r.lv !== 'bad' && cal.p !== 5 ? '💰' : ''}</small><em class="${LV[r.lv][1]}">${markOf(r)}</em></button>`;
+          return `<button type="button" data-day="${cal.y}-${cal.m}-${d}" class="${r.lv === 'good' && cal.p === 5 ? 'none' : r.lv}${today ? ' today' : ''}" aria-pressed="${d === cal.d}" aria-label="${thDate(cal.y, cal.m, d)} ${r.lv === 'bad' ? LV.bad[0] : r.r.name || LV[r.lv][0]} ${lunarText(r.t)}${r.t.holy ? ' วันพระ' : ''}${CHANT.includes(`${cal.y}-${cal.m}-${d}`) ? ' วัดเขาวงสวดพระคาถาเงินล้าน' : ''}"><b>${d}${CHANT.includes(`${cal.y}-${cal.m}-${d}`) ? '<span style="font-size:.7em">📿</span>' : ''}</b><small>${r.t.wax ? 'ข' : 'ร'}${r.t.kham}${r.t.holy ? '☸' : ''}${r.r.rich && r.lv !== 'bad' && cal.p !== 5 ? '💰' : ''}</small><em class="${LV[r.lv][1]}">${markOf(r)}</em></button>`;
         }).join('')}</div>
-        <p class="muted">★★★ อมฤตโชค · ★★ มหาสิทธิโชค · ★ สิทธิโชค${calEd === 'ts' ? ' · ● วันฤกษ์' : ' · 💰 มหาเศรษฐีฤกษ์'} · ✕ ห้าม · ☸ วันพระ · ข = ขึ้น ร = แรม</p>
+        <p class="muted">★★★ อมฤตโชค · ★★ มหาสิทธิโชค · ★ สิทธิโชค${calEd === 'ts' ? ' · ● วันฤกษ์' : ' · 💰 มหาเศรษฐีฤกษ์'} · ✕ ห้าม · ☸ วันพระ${CHANT.some(k => k.startsWith(`${cal.y}-${cal.m}-`)) ? ' · 📿 วัดเขาวงสวดพระคาถาเงินล้าน' : ''} · ข = ขึ้น ร = แรม</p>
         <div class="lg-read" id="calRead" role="status">${dayDetail(cal.y, cal.m, cal.d)}</div></div>
       <div class="card"><b>ยึดตามปฏิทินของ</b><div class="chips" id="calE">${Object.entries(EDITION).map(([k, e]) => `<button type="button" data-ed="${k}" aria-pressed="${k === calEd}">${e.n}</button>`).join('')}</div>
         <p class="muted" style="margin-bottom:0">${{ts: 'ฉบับวัดท่าซุงคัดวันฤกษ์น้อยกว่า และมีวันศุกร์ 14 ค่ำเพิ่ม', kn: 'ฉบับวัดท่าขนุนใช้ครบทั้งตาราง มีมหาเศรษฐีฤกษ์ และห้ามวันพุธ 3 ค่ำแทน 5 ค่ำ', kw: 'ฉบับวัดเขาวงใช้ครบทั้งตาราง มีมหาเศรษฐีฤกษ์ และห้ามวันพุธ 5 ค่ำ'}[calEd]}</p></div>
