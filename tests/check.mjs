@@ -21,4 +21,22 @@ for (const [name, d, m, y, want] of charts) {
     console.log(ok ? 'ok  ' : 'FAIL', name, 'ฐาน', i + 4, got, ok ? '' : `ควรเป็น ${want[i]}`);
   });
 }
+
+// กราฟชีวิต: เทียบผังที่เผยแพร่ [แหล่ง, วัน 1-7, เดือน 1-12, ปี 0 = ชวด, คะแนน 12 ด้าน]
+const g0 = html.indexOf('const lifeGraph ='), lifeGraph = new Function(html.slice(g0, html.indexOf('const BAND', g0)) + 'return lifeGraph;')();
+for (const [name, d, m, z, want] of [
+  ['MyHora 23 ต.ค. 2522', 3, 12, 7, '11 2 5 8 11 7 10 10 12 2 4 6'],
+  ['Sanook 5 พ.ย. 2538', 1, 12, 11, '1 4 7 10 1 4 7 2 4 6 8 10'],
+  ['Sanook 9 ส.ค. 2533', 5, 9, 6, '9 12 3 11 2 5 8 6 8 10 12 2']
+]) {
+  const got = lifeGraph(d, m, z).map(x => x.v).join(' '), ok = got === want; if (!ok) bad++;
+  console.log(ok ? 'ok  ' : 'FAIL', 'กราฟชีวิต', name, got, ok ? '' : `ควรเป็น ${want}`);
+}
+// เลขมงคลตามทักษา: [วันเกิดเรียงตาม TAKSA, บริวาร เดช ศรี มนตรี กาลกิณี] เทียบตาราง PPTV
+// ยกเว้นมนตรีของวันพุธ: PPTV พิมพ์ 1 แต่ตามวงทักษาคือจันทร์ = 2 (1 คืออุตสาหะ)
+const PNUM = JSON.parse(html.match(/const PNUM = (\[[^\]]+\])/)[1]);
+for (const [t, want] of [[0,'1 3 4 8 6'],[1,'2 4 7 6 1'],[2,'3 7 5 1 2'],[3,'4 5 8 2 3'],[4,'7 8 6 3 4'],[5,'5 6 1 4 7'],[7,'6 2 3 5 8']]) {
+  const got = [0, 2, 3, 6, 7].map(i => PNUM[(t + i) % 8]).join(' '), ok = got === want; if (!ok) bad++;
+  console.log(ok ? 'ok  ' : 'FAIL', 'เลขทักษา', t, got, ok ? '' : `ควรเป็น ${want}`);
+}
 process.exit(bad ? 1 : 0);
