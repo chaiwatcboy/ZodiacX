@@ -149,12 +149,19 @@ details.card{padding-block:8px}details.card[open]{padding-bottom:18px}
 .house p{margin:.3em 0 .6em}
 .house .sc{margin-left:auto;white-space:nowrap}.house summary::after{margin-left:4px}
 .tips{margin:.3em 0;padding-left:1.2em}.tips li{margin:.35em 0}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.cal-head .btn{margin:0;min-width:48px;font-size:1.2rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal button{font:inherit;color:var(--text);background:rgba(255,255,255,.04);border:1px solid transparent;border-radius:10px;min-height:62px;padding:4px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.25;touch-action:manipulation}
+.cal small{font-size:.76rem;color:var(--muted)}.cal em{font-style:normal;font-size:.84rem;height:1.1em}
+.cal button.best{background:rgba(126,226,168,.2)}.cal button.good{background:rgba(126,226,168,.09)}.cal button.bad{background:rgba(255,138,138,.07);color:var(--text)}
+.cal button.today{border-color:#8ab4ff}.cal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 1px #fff}
+.chips button[aria-pressed=true]{background:var(--gold);color:#2a1650;font-weight:600}
 .nums{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .nb{min-width:92px;flex:1 1 92px;text-align:center;border:1px solid rgba(245,201,106,.45);background:rgba(245,201,106,.08);border-radius:14px;padding:10px 8px}
 .nb b{display:block;font-family:'Prompt',sans-serif;font-size:1.9rem;line-height:1.3;color:var(--gold);letter-spacing:.06em}
 .nb span{display:block;font-size:.84rem;line-height:1.4;color:var(--muted)}
 .nb.no{border-color:rgba(255,138,138,.45);background:rgba(255,138,138,.08)}.nb.no b{color:#ff8a8a}
-.card a{color:var(--gold)}
+main a{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -175,6 +182,9 @@ details.card{padding-block:8px}details.card[open]{padding-bottom:18px}
     <button type="button" data-tab="graph">📈 กราฟชีวิต<small>12 ด้าน และจังหวะรายปี</small></button>
     <button type="button" data-tab="boost">🪷 เสริมดวง<small>ทำอะไรดี ตามดวงของคุณ</small></button>
     <button type="button" data-tab="lucky">🍀 เลขเด็ด<small>เลขดีประจำตัวและงวดนี้</small></button>
+    <button type="button" data-tab="pair">💞 ดวงคู่<small>คุณกับอีกคนเข้ากันไหม</small></button>
+    <button type="button" data-tab="cal">📅 ปฏิทินวันดี<small>วันพระ และวันเหมาะทำธุระ</small></button>
+    <button type="button" data-tab="check">📱 วิเคราะห์เลข<small>เบอร์โทร ทะเบียน ชื่อ</small></button>
     <button type="button" data-tab="tarot">🃏 ไพ่ทาโรต์<small>ถามแล้วเปิดไพ่ 3 ใบ</small></button>
     <button type="button" data-tab="dream">🌙 ทำนายฝัน<small>เล่าฝัน แล้วดูความหมาย</small></button>
     <button type="button" data-tab="palm">✋ ลายมือ<small>ถ่ายรูปฝ่ามือ</small></button>
@@ -222,7 +232,7 @@ details.card{padding-block:8px}details.card[open]{padding-bottom:18px}
           <div><label for="pMonth">เดือนไทย</label><select id="pMonth"></select></div>
           <div><label for="pYear">ปีนักษัตรไทย</label><select id="pYear"></select></div>
         </div>
-        <p class="muted">เดือนและปีคำนวณให้จากวันเกิด แก้ได้ถ้าไม่ตรง ช่วงรอยต่อเดือนอาจคลาดราว 1 วัน · เกิดก่อน 6 โมงเช้านับเป็นวันก่อนหน้า · เกิดคืนวันพุธตั้งแต่ 18:00 น. ถึงก่อน 6 โมงเช้า นับเป็นราหู</p>
+        <p class="muted">เดือนและปีคำนวณให้จากวันเกิด แก้ได้ถ้าไม่ตรง · เกิดก่อน 6 โมงเช้านับเป็นวันก่อนหน้า · เกิดคืนวันพุธตั้งแต่ 18:00 น. ถึงก่อน 6 โมงเช้า นับเป็นราหู</p>
       </details>
       <details class="adv" id="cloudBox">
         <summary><span>ให้ AI อ่านลายมือ และเก็บสำรอง <span class="muted">· ไม่บังคับ</span></span></summary>
@@ -248,6 +258,14 @@ details.card{padding-block:8px}details.card[open]{padding-bottom:18px}
   <section id="graph"><h2>กราฟชีวิต</h2><div id="graphOut"></div></section>
   <section id="boost"><h2>วิธีเสริมดวงของคุณ</h2><div id="boostOut"></div></section>
   <section id="lucky"><h2>เลขเด็ดของคุณ</h2><div id="luckyOut"></div></section>
+  <section id="pair"><h2>ดวงคู่</h2><div id="pairOut"></div></section>
+  <section id="cal"><h2>ปฏิทินวันดี</h2><div id="calOut"></div></section>
+  <section id="check"><h2>วิเคราะห์เบอร์ ทะเบียน และชื่อ</h2>
+    <div class="card"><label for="chkIn">พิมพ์อะไรก็ได้ แอปแยกให้เอง</label>
+      <input id="chkIn" placeholder="เช่น 081 234 5678, 1กข 1234 หรือชื่อ นามสกุล" autocomplete="off">
+      <button type="button" class="btn" id="chkBtn">ดูความหมาย</button><p class="muted" style="margin-bottom:0">คำนวณในเครื่องนี้ ไม่บันทึกและไม่ส่งไปไหน</p></div>
+    <div id="chkRes"></div>
+  </section>
   <section id="seven"><h2>พื้นดวงของคุณ</h2><div id="sevenOut"></div></section>
   <section id="taksa"><h2>ชื่อนี้เหมาะกับคุณไหม</h2><div id="taksaOut"></div></section>
 
@@ -629,9 +647,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ================= หน้าแรก ================= */
   function renderToday(){
-    const now = new Date(), dw = now.getDay(), ring = taksaRing(DAY2T[dw]);
+    const now = new Date(), dw = now.getDay(), dn = now.getDate(), ring = taksaRing(DAY2T[dw]);
     const g = k => ring.find(r => r.n === k).pl;
     let h = `<h2>วันนี้ · วัน${DAYS[dw]}ที่ ${now.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}</h2>
+    <p class="muted" style="margin-top:-6px">${(t => lunarText(t) + (t.holy ? ' · ☸ วันพระ' : ''))(thaiDate(now.getFullYear(), now.getMonth() + 1, dn))} · <a href="#cal" data-goto="cal">ดูปฏิทินวันดี</a></p>
     <div class="grid" style="grid-template-columns:1fr 1fr">
       <div><b>งาน ใส่สี</b><br>${sw(g('เดช'))}</div>
       <div><b>เงิน ใส่สี</b><br>${sw(g('ศรี'))}</div>
@@ -872,6 +891,202 @@ document.addEventListener('DOMContentLoaded', function () {
       try { await navigator.clipboard.writeText(t); toast('คัดลอกเลขแล้ว'); } catch (e) { toast('คัดลอกไม่ได้ กดค้างที่เลขเพื่อคัดลอกเอง'); }
     });
   }
+
+  /* ================= ดวงคู่ ================= */
+  const PAIR_KEY = 'horaPair';
+  let pairIn = {}; try { pairIn = JSON.parse(store.getItem(PAIR_KEY)) || {}; } catch (e) {}
+  const pairHas = (list, a, b) => list.some(p => p === `${a}${b}` || p === `${b}${a}`);
+  // เลขดาว 1–8: คู่มิตร คู่ศัตรู คู่สมพล (กำลังดาวรวมกันได้ 27)
+  function planetPair(a, b){
+    if (a === b) return ['mid', 'ดาวเดียวกัน', 'นิสัยคล้ายกัน เข้าใจกันไว แต่ดื้อเรื่องเดียวกัน ต้องมีคนยอมก่อน'];
+    if (pairHas(['15','24','36','78'], a, b)) return ['good', 'คู่มิตร', 'ส่งเสริมกัน คุยกันรู้เรื่อง เหมาะทั้งคู่รักและหุ้นส่วน'];
+    if (pairHas(['13','25','48','67'], a, b)) return ['bad', 'คู่ศัตรู', 'มุมมองต่างกันมาก ถกกันง่าย ตกลงกติกาเวลาโกรธไว้ก่อน เช่น พักคุยแล้วค่อยกลับมา'];
+    if (pairHas(['16','28','35','47'], a, b)) return ['good', 'คู่สมพล', 'กำลังดาวรวมกันได้ 27 เติมส่วนที่อีกฝ่ายขาด ทำเรื่องใหญ่ร่วมกันได้ดี'];
+    return ['mid', 'กลางๆ', 'ไม่หนุนและไม่ขัดกันเป็นพิเศษ ความสัมพันธ์ขึ้นกับการดูแลกัน'];
+  }
+  const roleOf = (me, other) => taksaRing(me)[mod(other - me, 8)].n;
+  const ROLE_FEEL = {'บริวาร':['mid','เป็นคนในครอบครัว'],'อายุ':['good','ช่วยดูแลความเป็นอยู่และสุขภาพ'],'เดช':['good','หนุนหน้าที่การงานและความมั่นใจ'],'ศรี':['good','นำเสน่ห์ ความสุข และโชคมาให้'],'มูละ':['good','ช่วยสร้างหลักฐานและทรัพย์สิน'],'อุตสาหะ':['mid','ต้องพยายามร่วมกันจึงเห็นผล'],'มนตรี':['good','เป็นที่ปรึกษาและคอยสนับสนุน'],'กาลกิณี':['bad','มีเรื่องขัดใจกันง่าย ต้องใจเย็นเป็นพิเศษ']};
+  function animalPair(a, b){
+    if (a === b) return ['mid', 'ปีเดียวกัน', 'จังหวะชีวิตใกล้กัน เข้าใจกันง่าย แต่เจอปีหนักพร้อมกัน'];
+    if (mod(a - b, 12) === 6) return ['bad', 'ปีชงกัน', 'จังหวะมักสวนทาง ให้พื้นที่กันและอย่ารีบตัดสินใจเรื่องใหญ่ตอนขัดใจ'];
+    if (mod(a - b, 4) === 0) return ['good', 'สามประสาน', 'เป้าหมายไปทางเดียวกัน ช่วยกันสร้างอนาคตได้'];
+    if (mod(a + b, 12) === 1) return ['good', 'คู่ฮะ', 'ถูกใจกันง่าย ช่วยอุดจุดอ่อนให้กัน'];
+    return ['mid', 'ไม่ชงไม่ฮะ', 'อยู่ร่วมกันได้ตามปกติ'];
+  }
+  // นาคสมพงศ์: คนหนึ่งนับจากหัว อีกคนนับจากหาง ช่อง 1–4 หัว, 5–8 กลาง, 9–12 หาง สลับนาคทีละสองช่อง
+  function nagaPair(fromHead, fromTail){
+    const a = fromHead + 1, b = 12 - fromTail, part = p => Math.ceil(p / 4), snake = p => Math.floor((p - 1) % 4 / 2);
+    const where = p => `${['หัว','กลาง','หาง'][part(p) - 1]}นาคตัวที่ ${snake(p) + 1}`, at = `ตกช่อง ${a} (${where(a)}) และช่อง ${b} (${where(b)})`;
+    let r;
+    if (a === b) r = part(a) === 2 ? ['mid', 'กลางตัวจุดเดียวกัน', 'รักกันแต่มีอุปสรรคให้ฝ่าไปด้วยกัน'] : ['bad', 'จุดเดียวกัน', 'ตำราว่าต้องเหนื่อยร่วมกันมาก วางแผนเงินและแบ่งหน้าที่ให้ชัด'];
+    else if (part(a) === part(b)) r = snake(a) === snake(b)
+      ? ['good', `${['หัว','กลางตัว','หาง'][part(a) - 1]}นาคตัวเดียวกัน`, ['อยู่ด้วยกันได้ยืดยาว','มีทรัพย์และความสุข','ผ่านเรื่องยากไปด้วยกันได้'][part(a) - 1]]
+      : ['bad', 'คนละนาค', 'ตำราว่าใจอาจไปคนละทาง ต้องคุยเป้าหมายชีวิตให้ตรงกันบ่อยๆ'];
+    else if (snake(a) === snake(b)) r = part(a) + part(b) === 4 ? ['mid', 'หัวกับหางนาคตัวเดียวกัน', 'ปานกลาง มีปากเสียงบ้างแต่ไปต่อได้'] : ['mid', 'นาคตัวเดียวกัน', 'ตำราไม่ได้แยกคำทำนายไว้ แต่ถือว่าเอนไปทางดี'];
+    else r = ['mid', 'คนละนาค คนละช่วง', 'ตำราไม่ได้ระบุคำทำนายไว้ ถือเป็นกลาง'];
+    return [...r, at];
+  }
+  function pairResult(p, q, role){
+    const a = info(p), b = info(q), rAB = ROLE_FEEL[roleOf(a.t, b.t)], rBA = ROLE_FEEL[roleOf(b.t, a.t)];
+    const v = {good: 1, mid: 0, bad: -1}, tk = v[rAB[0]] + v[rBA[0]];
+    const rows = [
+      ['🪐 ดาววันเกิด', ...planetPair(PNUM[a.t], PNUM[b.t])],
+      ['🧭 ทักษา', tk > 0 ? 'good' : tk < 0 ? 'bad' : 'mid', `เขาเป็น${roleOf(a.t, b.t)}ของคุณ`, `สำหรับคุณ เขา${rAB[1]} ส่วนสำหรับเขา คุณเป็น${roleOf(b.t, a.t)} คือ${rBA[1]}`],
+      ['🐉 ปีนักษัตร', ...animalPair(p.year, q.year)],
+      ['🐍 นาคสมพงศ์', ...(role === 'f' ? nagaPair(q.year, p.year) : nagaPair(p.year, q.year))]
+    ];
+    return {rows, sum: rows.reduce((s, r) => s + v[r[1]], 0)};
+  }
+  const pairVerdict = s => s >= 3 ? ['good', 'หนุนกันดีมาก', 'ตำราส่วนใหญ่เห็นตรงกันว่าเข้ากัน รักษาความใส่ใจเล็กๆ ไว้'] : s >= 1 ? ['good', 'เข้ากันได้ดี', 'มีแรงหนุนมากกว่าแรงขัด คุยกันสม่ำเสมอจะไปได้ไกล'] : s >= -1 ? ['mid', 'มีทั้งส่วนที่ลงตัวและต้องปรับ', 'ดูข้อที่เป็นสีแดงด้านล่าง แล้วคุยกันเรื่องนั้นก่อน'] : ['mid', 'ต่างกันเยอะ ต้องคุยกันให้มาก', 'ความต่างไม่ได้แปลว่าไปกันไม่รอด แต่ต้องมีกติการ่วมกันชัดๆ'];
+  function renderPair(){
+    const out = $('#pairOut'); if (!out) return;
+    if (!P) { out.innerHTML = need(); return; }
+    const others = HIST.map((h, i) => [h, i]).filter(x => x[0].birth !== P.birth || x[0].name !== P.name);
+    out.innerHTML = `<div class="card"><p style="margin-top:0">ดูคู่กับ <b>${esc(P.name || 'คุณ')}</b> ได้ทั้งคนรัก เพื่อน และหุ้นส่วน</p>
+        <div class="grid"><div><label for="qBirth">วันเกิดของอีกคน (ปี ค.ศ.)</label><input type="date" id="qBirth" min="1900-01-01" value="${esc(pairIn.birth || '')}"></div>
+        <div><label for="qName">ชื่อ (ไม่ใส่ก็ได้)</label><input id="qName" value="${esc(pairIn.name || '')}"></div></div>
+        ${others.length ? `<div class="chips">${others.map(([h, i]) => `<button type="button" data-pick="${i}">👤 ${esc(h.name || h.birth)}</button>`).join('')}</div>` : ''}
+        <details class="adv"><summary><span>เวลาเกิด และวิธีนับนาคสมพงศ์ <span class="muted">· ไม่บังคับ</span></span></summary><div class="grid">
+          <div><label for="qTime">เวลาเกิดของอีกคน</label><input type="time" id="qTime" value="${esc(pairIn.time || '')}"></div>
+          <div><label for="qRole">ในตำรานาคสมพงศ์ นับคุณแบบ</label><select id="qRole"><option value="m">ฝ่ายชาย (นับจากหัว)</option><option value="f"${pairIn.role === 'f' ? ' selected' : ''}>ฝ่ายหญิง (นับจากหาง)</option></select></div></div></details>
+        <button type="button" class="btn" id="qBtn">ดูดวงคู่</button><p class="muted" style="margin-bottom:0">ข้อมูลอยู่ในเครื่องนี้ ไม่ส่งขึ้นคลาวด์</p></div><div id="pairRes"></div>`;
+    $('#qBirth').max = $('#pBirth').max;
+    on('#qBtn', 'click', () => showPair(true));
+    out.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => { const h = HIST[+b.dataset.pick]; $('#qBirth').value = h.birth; $('#qName').value = h.name || ''; $('#qTime').value = h.time || ''; showPair(true); }));
+    if (pairIn.birth) showPair(false);
+  }
+  function profileFrom(birth, name, time){
+    let [y, m, d] = birth.split('-').map(Number);
+    if (time && +time.split(':')[0] < 6) { const t = new Date(Date.UTC(y, m - 1, d - 1)); y = t.getUTCFullYear(); m = t.getUTCMonth() + 1; d = t.getUTCDate(); }
+    const r = thaiLunar(y, m, d); return {name, birth, time, month: r.month, year: r.animal};
+  }
+  function showPair(scroll){
+    const birth = $('#qBirth').value, res = $('#pairRes');
+    if (!birth) { res.innerHTML = '<p class="mid">ใส่วันเกิดของอีกคนก่อนนะ</p>'; return; }
+    pairIn = {birth, name: $('#qName').value.trim(), time: $('#qTime').value, role: $('#qRole').value};
+    try { store.setItem(PAIR_KEY, JSON.stringify(pairIn)); } catch (e) {}
+    const q = profileFrom(pairIn.birth, pairIn.name, pairIn.time), R = pairResult(P, q, pairIn.role), V = pairVerdict(R.sum), them = pairIn.name || 'อีกคน';
+    const mark = {good: 'หนุนกัน', mid: 'กลางๆ', bad: 'ต้องปรับ'};
+    res.innerHTML = `<div class="card"><div class="muted">${esc(P.name || 'คุณ')} 💞 ${esc(them)}</div><div class="big ${V[0]}">${V[1]}</div><p>${V[2]}</p>
+        ${R.rows.map(r => `<details class="house"${r[1] === 'bad' ? ' open' : ''}><summary><span><b>${r[0]}</b> <span class="muted">${r[2]}</span></span><span class="sc ${r[1]}">${mark[r[1]]}</span></summary><p>${r[3]}</p>${r[4] ? `<p class="muted">${r[4]}</p>` : ''}</details>`).join('')}
+        <div class="btn-row"><button type="button" class="btn small" id="pairShare">📤 ส่งให้เขาดู</button></div></div>
+      <p class="muted">ผลรวมเป็นการสรุปของแอปจาก 4 ตำรา ใช้ชวนคุยกัน ไม่ควรใช้ตัดสินว่าจะคบหรือเลิก · อ้างอิง ${SRC('https://www.gotoknow.org/posts/86923', 'คู่มิตร คู่ศัตรู คู่สมพล')} · ${SRC('https://www.wongnai.com/articles/thai-soulmate-horoscopes', 'นาคสมพงศ์')}</p>`;
+    on('#pairShare', 'click', async () => {
+      const t = `💞 ดวงคู่ ${P.name || 'ฉัน'} กับ ${them}\n${V[1]}\n${R.rows.map(r => `${r[0]}: ${r[2]} (${mark[r[1]]})`).join('\n')}${siteURL() ? '\n' + siteURL() + '#pair' : ''}`;
+      if (navigator.share) { try { await navigator.share({text: t}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(t); toast('คัดลอกผลแล้ว'); } catch (e) { toast('ส่งไม่ได้ ลองจับภาพหน้าจอแทน'); }
+    });
+    if (scroll) res.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
+  /* ================= ปฏิทินวันดี ================= */
+  // ค่ำของแต่ละวัน เริ่มวันอาทิตย์ (0 = ตำราไม่ตรงกัน จึงไม่ใช้)
+  const DITHI_GOOD = {'อำมฤตโชค':[8,3,9,2,4,1,5],'มหาสิทธิโชค':[14,12,13,4,0,10,15],'สิทธิโชค':[11,5,14,10,9,11,4],'ชัยโชค':[8,3,11,10,4,1,11],'ราชาโชค':[6,3,9,6,10,1,5]};
+  const DITHI_BAD = {'ดิถีพิฆาต':[12,11,7,3,6,8,9],'ทักทิน':[1,4,0,9,5,3,7]};
+  // ดิถีมหาสูญ: ค่ำต้องห้ามตามเดือนไทย (อ้าย–สิบสอง) และตามราศีที่อาทิตย์สถิต (เมษ–มีน) นับทั้งสองแบบ
+  const MAHASUN_M = [2,12,4,2,6,4,8,6,10,8,12,10], MAHASUN_S = [6,4,8,6,10,8,12,10,2,12,4,2];
+  // [ชื่อ, วันที่โบราณเลี่ยง, ค่ำที่เลี่ยง, เหตุผล]
+  const PURPOSE = [['ทั่วไป',[],[],''],['🏪 เปิดร้าน เริ่มงาน',[6],[],'โบราณเลี่ยงเปิดกิจการวันเสาร์'],['🚗 ออกรถ',[],[],''],['🏠 ขึ้นบ้านใหม่',[6],[],'โบราณห้ามขึ้นบ้านใหม่วันเสาร์'],['💍 แต่งงาน',[3],[7],'โบราณเลี่ยงแต่งงานวันพุธ และ 7 ค่ำ'],['🙏 ทำบุญ',[],[],''],['💇 ตัดผม',[3],[],'โบราณห้ามตัดผมวันพุธ']];
+  const TAKSA_DAY = [0, 1, 2, 3, 6, 4, -1, 5]; // ราหูไม่มีวันเต็มวัน
+  function kalaDays(y, m, d){
+    let cs = y - 638; if (dayNo(y, m, d) < thaloengSok(cs)) cs--;
+    return {'ธงชัย': mod(cs * 10 + 2, 7), 'อธิบดี': mod(cs % 498 - 1, 7), 'อุบาทว์': mod(cs * 10 + 1, 7), 'โลกาวินาศ': mod(cs + 1119, 7)};
+  }
+  function dayRule(y, m, d, pi = 0, who = P){
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), t = thaiDate(y, m, d), K = kalaDays(y, m, d), good = [], bad = [], own = [];
+    ['ธงชัย', 'อธิบดี'].forEach(k => { if (K[k] === dow) good.push('วัน' + k); });
+    ['อุบาทว์', 'โลกาวินาศ'].forEach(k => { if (K[k] === dow) bad.push('วัน' + k); });
+    for (const k in DITHI_GOOD) if (DITHI_GOOD[k][dow] === t.kham) good.push(k);
+    for (const k in DITHI_BAD) if (DITHI_BAD[k][dow] === t.kham) bad.push(k);
+    if (MAHASUN_M[t.month - 1] === t.kham || MAHASUN_S[sign(m, d, SID)] === t.kham) bad.push('ดิถีมหาสูญ');
+    const pu = PURPOSE[pi];
+    if (pu[1].includes(dow) || pu[2].includes(t.kham)) own.push(pu[3]);
+    if (who && TAKSA_DAY[mod(info(who).t + 7, 8)] === dow) own.push(`วัน${DAYS[dow]}เป็นกาลกิณีของคนเกิดวัน${TAKSA[info(who).t].n}`);
+    let lv = own.length ? 'bad' : good.length ? (bad.length ? 'mix' : good.length > 1 ? 'best' : 'good') : bad.length ? 'bad' : 'none';
+    if (pi === 5) lv = t.holy ? 'best' : 'good'; // ทำบุญได้ทุกวัน
+    return {dow, t, good, bad, own, lv, fest: festival(t)};
+  }
+  function festival(t){
+    if (!t.wax || t.kham !== 15) return !t.wax && t.kham === 1 && t.month === 8 && (t.second || yearType(t.cs) !== 1) ? 'วันเข้าพรรษา' : '';
+    const a = yearType(t.cs) === 1, next = yearType(t.cs + 1) === 1; // ปีอธิกมาสเลื่อนไปหนึ่งเดือน
+    if (t.month === (next ? 4 : 3)) return 'วันมาฆบูชา';
+    if (t.month === (a ? 7 : 6)) return 'วันวิสาขบูชา';
+    if (t.month === 8 && (t.second || !a)) return 'วันอาสาฬหบูชา';
+    return t.month === 11 ? 'วันออกพรรษา' : t.month === 12 ? 'วันลอยกระทง' : '';
+  }
+  const LV = {best: ['ดีมาก','good','★'], good: ['ดี','good','●'], mix: ['ก้ำกึ่ง','mid','◐'], bad: ['ควรเลี่ยง','bad','✕'], none: ['วันปกติ','muted','']};
+  let cal = null;
+  const thDate = (y, m, d, o = {weekday: 'short', day: 'numeric', month: 'short'}) => new Date(y, m - 1, d).toLocaleDateString('th-TH', o);
+  function dayDetail(y, m, d){
+    const r = dayRule(y, m, d, cal.p), L = LV[r.lv], li = (c, h, a) => a.length ? `<p><span class="${c}">${h}:</span> ${a.join(' · ')}</p>` : '';
+    return `<p><b>${thDate(y, m, d, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}</b> · <span class="${L[1]}">${L[0]}</span></p><p class="muted">${lunarText(r.t)}${r.t.holy ? ' · ☸ วันพระ' : ''}${r.fest ? ' · ' + r.fest : ''}</p>${li('good', 'ข้อดี', r.good)}${li('bad', 'ข้อควรระวัง', r.bad)}${li('bad', 'เฉพาะคุณหรือเรื่องนี้', r.own)}${!r.good.length && !r.bad.length && !r.own.length ? '<p>ไม่มีข้อเด่นหรือข้อห้ามตามตำราที่ใช้ ทำธุระได้ตามปกติ</p>' : ''}`;
+  }
+  function renderCal(){
+    const out = $('#calOut'); if (!out) return;
+    const now = new Date(), ty = now.getFullYear(), tm = now.getMonth() + 1, td = now.getDate();
+    if (!cal) cal = {y: ty, m: tm, d: td, p: 0};
+    const first = new Date(Date.UTC(cal.y, cal.m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(cal.y, cal.m, 0)).getUTCDate();
+    if (cal.d > days) cal.d = days;
+    const best = [];
+    for (let i = 0; i < 90 && best.length < 5; i++) { const x = new Date(ty, tm - 1, td + i), a = [x.getFullYear(), x.getMonth() + 1, x.getDate()], r = dayRule(...a, cal.p); if (cal.p === 5 ? r.t.holy : r.lv === 'best' || r.lv === 'good') best.push([a, r]); }
+    out.innerHTML = `<div class="card"><b>จะทำเรื่องอะไร</b><div class="chips" id="calP">${PURPOSE.map((p, i) => `<button type="button" data-p="${i}" aria-pressed="${i === cal.p}">${p[0]}</button>`).join('')}</div>
+        <h3>วันแนะนำที่ใกล้ที่สุด</h3>${best.length ? `<div class="chips">${best.map(([a, r]) => `<button type="button" data-day="${a.join('-')}">${LV[r.lv][2]} ${thDate(...a)}</button>`).join('')}</div>` : '<p class="muted">ไม่มีวันที่เข้าเกณฑ์ใน 90 วันนี้ ลองดูวันปกติที่ไม่มีข้อห้ามแทน</p>'}
+        ${P ? '' : '<p class="muted">ใส่วันเกิดที่หน้าแรก เพื่อตัดวันกาลกิณีของคุณออกให้ด้วย</p>'}</div>
+      <div class="card"><div class="cal-head"><button type="button" class="btn ghost small" data-mv="-1" aria-label="เดือนก่อน">‹</button><b>${new Date(cal.y, cal.m - 1, 1).toLocaleDateString('th-TH', {month: 'long', year: 'numeric'})}</b><button type="button" class="btn ghost small" data-mv="1" aria-label="เดือนถัดไป">›</button></div>
+        <div class="cal">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x => `<span class="muted">${x}</span>`).join('')}${'<i></i>'.repeat(first)}${Array.from({length: days}, (_, i) => {
+          const d = i + 1, r = dayRule(cal.y, cal.m, d, cal.p), L = LV[r.lv], today = cal.y === ty && cal.m === tm && d === td;
+          return `<button type="button" data-day="${cal.y}-${cal.m}-${d}" class="${r.lv}${today ? ' today' : ''}" aria-pressed="${d === cal.d}" aria-label="${thDate(cal.y, cal.m, d)} ${L[0]} ${lunarText(r.t)}${r.t.holy ? ' วันพระ' : ''}"><b>${d}</b><small>${r.t.wax ? 'ข' : 'ร'}${r.t.kham}${r.t.holy ? '☸' : ''}</small><em class="${L[1]}">${L[2]}</em></button>`;
+        }).join('')}</div>
+        <p class="muted">★ ดีมาก · ● ดี · ◐ ก้ำกึ่ง · ✕ ควรเลี่ยง · ☸ วันพระ · ข = ขึ้น ร = แรม</p>
+        <div class="lg-read" id="calRead" role="status">${dayDetail(cal.y, cal.m, cal.d)}</div></div>
+      <details class="card"><summary>ใช้เกณฑ์อะไรบ้าง</summary><p>กาลโยคประจำปี (ธงชัย อธิบดี อุบาทว์ โลกาวินาศ) เปลี่ยนวันเถลิงศกราว 16 เมษายน ร่วมกับดิถีโชค 5 แบบ ดิถีพิฆาต ทักทิน มหาสูญ ข้อห้ามโบราณตามเรื่องที่ทำ และวันกาลกิณีของคุณ</p>
+        <p class="muted">วันพระปี 2569–2571 ตรวจตรงกับ ${SRC('https://horaworld.com/wanpra/2570', 'ปฏิทินที่เผยแพร่')}ทุกวัน หากมีประกาศทางการต่างไปให้ยึดประกาศ · ตารางดิถีเทียบ ${SRC('https://www.dooroek.com/roek.php', 'dooroek')} และ ${SRC('https://today.line.me/th/v3/article/MLGJ3ry', 'LINE TODAY')} ข้อที่ตำราไม่ตรงกันไม่ได้นำมาใช้ · ข้อห้ามโบราณจาก ${SRC('https://www.silpa-mag.com/?p=82913', 'ศิลปวัฒนธรรม')} · ฤกษ์พิธีใหญ่ควรถามผู้รู้ที่ครอบครัวนับถืออีกครั้ง</p></details>`;
+  }
+  on('#calOut', 'click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.p) cal.p = +b.dataset.p;
+    else if (b.dataset.mv) { const x = new Date(cal.y, cal.m - 1 + +b.dataset.mv, 1); if (x.getFullYear() < 1900 || x.getFullYear() > 2075) return; cal.y = x.getFullYear(); cal.m = x.getMonth() + 1; cal.d = 1; }
+    else if (b.dataset.day) [cal.y, cal.m, cal.d] = b.dataset.day.split('-').map(Number);
+    renderCal();
+    if (b.dataset.day) { $('#calRead').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
+  });
+
+  /* ================= วิเคราะห์เบอร์ ทะเบียน ชื่อ ================= */
+  const CHAR_NUM = Object.fromEntries(['กดถทภฤาำุ่','ขชงบปเแู้','ฃฅฆฑฒต๋','คธรญษโะัิ','ฉฌณนมหฎฬฮึ','จลวอใ','ศสซีื๊','ยผฝพฟ็','ฏฐไ์ฦ'].flatMap((s, i) => [...s].map(c => [c, i + 1])));
+  // g ดี, m ก้ำกึ่ง, b ควรระวัง (เรียง 1–100) เกณฑ์จากตำราเลขศาสตร์ที่เผยแพร่ คำอธิบายเรียบเรียงใหม่
+  const SUMS = `g ผู้นำ มั่นใจในตัวเอง|g อ่อนโยน มีศิลปะ ช่างฝัน|m รักอิสระ ใฝ่รู้ แต่ใจไม่นิ่ง|g ฉลาด คล่องแคล่ว ได้เดินทาง|g มีปัญญา ผู้ใหญ่ไว้ใจ|g มีเสน่ห์ ชีวิตสบาย|m พึ่งตัวเอง คิดลึก มีเรื่องหนักใจ|m เงียบขรึม มีวินัย พลิกผันได้|m ตั้งใจจริง ใจร้อน|b งานหนัก มีคู่แข่ง|b เชื่อคนง่าย ระวังถูกหักหลัง|b ใจอ่อน ถูกชักจูงง่าย|m เปลี่ยนแปลงกะทันหัน ทั้งดีและร้าย|g ปัญญาดี งานก้าวหน้า คนนับถือ|g เสน่ห์แรง มิตรมาก มีโชค|b เหนื่อยกับเรื่องรักและคู่แข่ง|b กดดัน ไม่แน่นอน|b ระวังคนใกล้ตัวและหุ้นส่วน|m ผู้ใหญ่หนุน งานสำเร็จ หลายแห่งนับเป็นเลขดี|b พึ่งพาคนอื่นมาก เรื่องคู่ต้องดูแล|m มีเสน่ห์แต่เดาใจยาก|b ช่างฝัน เชื่อคนง่าย|m มีเสน่ห์ ใจร้อน หลายแห่งนับเป็นเลขดี|g ราบรื่น เมตตา เป็นที่รัก|b อุปสรรคมาก ผันผวน|m สำเร็จเร็วแต่ต้องรักษาให้อยู่|m ทำงานได้ดีภายใต้แรงกดดัน|b เสียมากกว่าได้ ระวังเรื่องคู่|b สะดุดบ่อย ต้องรอบคอบ|m รอบคอบ เพื่อนน้อย มีอุปสรรคบ้าง|m เริ่มยาก สำเร็จทีหลัง|m มีเสน่ห์ มีคนช่วย หลายแห่งนับเป็นเลขดี|b อารมณ์ร้อน ระวังอุบัติเหตุ|m คิดไวแต่เหนื่อย|m ลำบากก่อน สบายทีหลัง|g ความรัก เสน่ห์ และความสำเร็จ|b ขัดแย้ง พลัดพราก ต้องใจเย็น|b หมกมุ่น ระวังการพนัน|m มีปัญหาแต่เพื่อนช่วย|g ใฝ่รู้ อยู่สบาย มีโชค|g โชคดี คนช่วยเหลือมาก|g เสน่ห์ ความคิดสร้างสรรค์ การเงินดี|b มีคู่แข่งแฝง|g ประสบความสำเร็จ ระวังเอาแต่ใจ|g งานก้าวหน้า มีผู้สนับสนุน|g มีความสุข สำเร็จ แต่คล้อยตามง่าย|m เชื่อคนง่ายสลับกับดื้อ|b หลงเชื่อผิด ระวังเอกสาร|b มีเรื่องรบกวนใจ|g ปัญญาดี ได้ดีกับต่างแดน|g สมบูรณ์ มีทรัพย์ มีคนอุปถัมภ์|m สำเร็จเมื่อมีคนช่วย|m ดีและร้ายปนกัน|g สำเร็จ มีตำแหน่ง แคล้วคลาด|g มีความสุข ความรักดี ซื่อตรง|g ปัญญา การเงิน และศิลปะเด่น|b ดื้อ ทำแล้วทิ้งกลางทาง|b เข้าใจผิด ถูกหลอกง่าย|g มีเมตตา มีสิ่งดีคุ้มครอง|m ช่างฝัน ใช้เงินเก่ง|b ขัดแย้งในใจ|m ถูกชักจูงง่าย แต่มีคนช่วย|g ความรัก มิตรภาพ ก้าวหน้า|m มีเสน่ห์ สำเร็จ ระวังถูกหลอก|g ก้าวหน้า ผู้ใหญ่เมตตา|b ประมาท หลงความสนุก|b ผิดหวัง เรื่องครอบครัวต้องดูแล|b ถูกชักจูงไปทางเสีย|m ใจอ่อน ช่างฝัน ผู้ใหญ่ช่วย|b กดดันหนัก ต้องมีคนช่วย|b ระวังคำพูดและเรื่องกฎหมาย|m รุ่งเรืองแต่มีเรื่องกังวล|b เหตุไม่คาดคิด ระวังการเงิน|m สำเร็จพอสมควร อย่าเชื่อคนง่าย|m เริ่มไม่ดี จบดี|b เหนื่อยเรื่องบ้านและคู่|m คนนับถือแต่คิดหนัก|b ติดขัด ระวังอุบัติเหตุและคดี|g มีทรัพย์ มั่นคง แม้มีเหนื่อยบ้าง|b ไม่ราบรื่น ระวังทรัพย์สิน|b ย้ายถิ่น ห่างครอบครัว|b โดดเดี่ยว ไม่มั่นคง|b ระวังคนไม่หวังดี|b ระวังเอกสารและอุบัติเหตุ|b ขาดคนหนุน หลงทางง่าย|m สำเร็จทางโลก ระวังอบายมุข|m มีเสน่ห์แต่ถูกหลอกง่าย|m ขึ้นเร็ว ต้องไม่ประมาท|g ฉลาด เข้าสังคมเก่ง|g มีสิ่งดีคุ้มครอง โชคดี|m สู้ชีวิต ดูแลสุขภาพ|g สุภาพ มิตรมาก|b ใจร้อน สะดุดบ่อย|m สำเร็จแต่ทางขรุขระ|g ได้เกียรติ มีผู้หนุน|b ใจไม่แข็ง ถูกชวนง่าย|g รุ่งเรือง คนนับถือ|m สำเร็จ เลือกคบเพื่อน|g ญาณดี แคล้วคลาด มีความสุข|g เป็นมงคล รุ่งเรือง`.split('|').map(s => [s[0], s.slice(2)]);
+  const LVN = {g: ['ดี','good'], m: ['ก้ำกึ่ง','mid'], b: ['ควรระวัง','bad']};
+  const PAIR_GOOD = {15:'ปัญญา ผู้ใหญ่หนุน',24:'เมตตา การเงินดี',36:'เสน่ห์ การเงิน ความรัก',45:'โชคและปัญญา',56:'คู่ทรัพย์คู่โชค',59:'แคล้วคลาด',99:'สิ่งดีคุ้มครอง'};
+  const PAIR_BAD = {13:'อุบัติเหตุ อุปสรรค',37:'อุบัติเหตุ อุปสรรค',18:'ระวังคนใกล้ตัว',27:'หนี้และภาระ',48:'เอกสารและคดี',67:'เรื่องรัก ความเห็นต่าง',77:'ติดขัดซ้ำๆ'};
+  const numPair = s => { const k = [...s].sort().join(''), t = SUMS[+s - 1]; return PAIR_GOOD[k] ? ['g', PAIR_GOOD[k]] : PAIR_BAD[k] ? ['b', PAIR_BAD[k]] : +s && s[0] !== '0' && s[1] !== '0' ? t : ['m', 'กลางๆ']; };
+  const charSum = s => [...s].reduce((a, c) => a + (/\d/.test(c) ? +c : CHAR_NUM[c] || 0), 0);
+  // เกิน 100 ให้อ่านสองหลักหน้าและสองหลักท้าย ใช้ค่าท้ายเป็นหลัก
+  const sumMean = n => SUMS[(n > 100 ? n % 100 || 100 : n) - 1];
+  function analyzeNumber(raw){
+    const s = raw.replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c)).replace(/[\s\-().\/+]/g, ''), digits = s.replace(/\D/g, ''), thai = /[ก-ฮ]/.test(s);
+    const phone = !thai && /^(0\d{8,9}|66\d{8,9})$/.test(s) ? s.replace(/^66/, '0') : '';
+    const kind = phone ? 'เบอร์โทร' : thai && digits ? 'ทะเบียนรถ' : thai ? 'ชื่อ' : 'ตัวเลข';
+    if (!digits && !thai || /[a-z]/i.test(s)) return null;
+    const text = phone || s, sum = charSum(text), last = phone.slice(-7);
+    return {kind, text, sum, digits: phone || digits, pairs: phone ? [0, 1, 2, 3, 4, 5].map(i => last.slice(i, i + 2)) : [], words: kind === 'ชื่อ' ? raw.trim().split(/\s+/).map(w => [w, charSum(w)]) : []};
+  }
+  function showNumber(){
+    const out = $('#chkRes'), A = analyzeNumber($('#chkIn').value);
+    if (!A || !A.sum) { out.innerHTML = '<p class="mid">พิมพ์เบอร์โทร ทะเบียนรถ เลขที่บ้าน หรือชื่อภาษาไทย</p>'; return; }
+    const M = sumMean(A.sum), L = LVN[M[0]], ps = A.pairs.map(x => [x, ...numPair(x)]), nG = ps.filter(x => x[1] === 'g').length, nB = ps.filter(x => x[1] === 'b').length;
+    let own = '';
+    if (P && A.digits) {
+      const ring = POS.map((q, i) => [q.n, PNUM[(info(P).t + i) % 8]]), num = k => ring.find(r => r[0] === k)[1], count = k => [...A.digits].filter(c => +c === num(k)).length;
+      own = `<h3>เทียบกับวันเกิดของคุณ</h3><p><span class="good">เลขศรี ${num('ศรี')}</span> มี ${count('ศรี')} ตัว · <span class="good">เลขเดช ${num('เดช')}</span> มี ${count('เดช')} ตัว · <span class="bad">เลขกาลกิณี ${num('กาลกิณี')}</span> มี ${count('กาลกิณี')} ตัว</p>`;
+    } else if (!P && A.digits) own = '<p class="muted">ใส่วันเกิดที่หน้าแรก เพื่อเทียบเลขศรีและเลขกาลกิณีของคุณ</p>';
+    out.innerHTML = `<div class="card"><div class="muted">${A.kind} · ผลรวม</div><div class="big">${A.sum} <span class="${L[1]}" style="font-size:1.05rem">${L[0]}</span></div><p>${M[1]}</p>
+      ${A.words.length > 1 ? `<p>${A.words.map(w => `<b>${esc(w[0])}</b> ${w[1]} · <span class="${LVN[sumMean(w[1])[0]][1]}">${sumMean(w[1])[1]}</span>`).join('<br>')}</p>` : ''}
+      ${ps.length ? `<h3>คู่เลข 7 ตัวท้าย · ดี ${nG} คู่ ควรระวัง ${nB} คู่</h3><div class="nums">${ps.map(x => `<div class="nb${x[1] === 'b' ? ' no' : ''}"><b>${x[0]}</b><span class="${LVN[x[1]][1]}">${LVN[x[1]][0]}</span><span>${x[2]}</span></div>`).join('')}</div>` : ''}
+      ${own}${A.kind === 'ชื่อ' ? '<button type="button" class="btn ghost small" data-goto="taksa">🪐 ตรวจอักษรกาลกิณีด้วย</button>' : ''}</div>
+      <p class="muted">เลขศาสตร์มีหลายสำนัก ผลอาจต่างกัน เบอร์หรือชื่อที่ใช้แล้วสบายใจและจำง่ายสำคัญกว่า ไม่จำเป็นต้องเสียเงินเปลี่ยน · อ้างอิงเกณฑ์จาก ${SRC('https://www.mahamodo.com/tamnai/analyse_define_number.aspx', 'มหาหมอดู')} · ${SRC('https://www.chokdeetabien.com/lucky-plate-sum/', 'ค่าตัวอักษร')} · ${SRC('https://muutelu.com/kb/how-to-read-lucky-phone-number', 'คู่เลขเบอร์โทร')}</p>`;
+  }
+  on('#chkBtn', 'click', showNumber);
+  on('#chkIn', 'keydown', e => { if (e.key === 'Enter') { e.preventDefault(); showNumber(); } });
 
   /* ================= เลข 7 ตัว 9 ฐาน ================= */
   const PHOP = [['อัตตะ','ตัวตน สุขภาพ'],['หินะ','อุปสรรค ศัตรู'],['ธนัง','การเงิน รายได้'],['ปิตา','ผู้ใหญ่ เจ้านาย'],['มาตา','ญาติ บ้าน'],['โภคา','ทรัพย์สิน'],['มัชฌิมา','คู่ครอง หุ้นส่วน']];
@@ -1737,7 +1952,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ================= ระบบแท็บ ================= */
-  const TABS = ['home','graph','boost','lucky','seven','taksa','zodiac','num','chinese','tarot','dream','palm','share','sync'];
+  const TABS = ['home','graph','boost','lucky','pair','cal','check','seven','taksa','zodiac','num','chinese','tarot','dream','palm','share','sync'];
   function showTab(id){
     if (TABS.indexOf(id) < 0) id = 'home';
     document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === id));
@@ -1758,33 +1973,33 @@ document.addEventListener('DOMContentLoaded', function () {
     if (ySel) ySel.innerHTML = ANIMAL.map((a, i) => `<option value="${i}">ปี${a[0]} (${a[1]})</option>`).join('');
     if (zSel) zSel.innerHTML = ZOD.map((z, i) => `<option value="${i}">${z[1]} ราศี${z[0]}</option>`).join('');
   }
-  // ดิถีจันทร์จากตำแหน่งจันทร์-อาทิตย์ ณ 6 โมงเช้าไทย: 1-15 ข้างขึ้น, 16-30 ข้างแรม (คลาดจากปฏิทินหลวงได้ราว 1 วัน)
-  function tithi(y, m, d){
-    const t = (Date.UTC(y, m - 1, d, -1) - Date.UTC(2000, 0, 1, 12)) / 864e5;
-    const s = x => Math.sin(x * Math.PI / 180);
-    const D = 297.8502 + 12.19074912 * t, M = 357.5291 + 0.98560028 * t, A = 134.9634 + 13.06499295 * t;
-    const e = D + 6.289*s(A) + 1.274*s(2*D - A) + 0.658*s(2*D) + 0.214*s(2*A) - 2.101*s(M) - 0.020*s(2*M);
-    return Math.floor(mod(e, 360) / 12) + 1;
+  // ปฏิทินจันทรคติไทยตามเกณฑ์ของปฏิทินที่ประกาศใช้ ตรวจกับปฏิทินที่ตีพิมพ์ใน tests/check.mjs
+  // ปีจันทรคติเริ่มขึ้น 1 ค่ำ เดือน 5: ปกติ 354 วัน, อธิกวาร 355 (เดือน 7 มี 30 วัน), อธิกมาส 384 (เดือน 8 สองหน)
+  const dayNo = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5;
+  const thaloengSok = cs => Math.floor((cs * 292207 + 373) / 800) - 506979 + dayNo(2026, 4, 16); // วันเปลี่ยนจุลศักราช (สุริยยาตร์)
+  // ชนิดปี จ.ศ. 1261–1438: 0 ปกติ, 1 อธิกมาส, 2 อธิกวาร (ตารางจาก thai-astrology, MIT License, © 2026 Kongesque)
+  const YEAR_TYPES = '1010210012100102102101001021012010210210100101201021021001210010210100120120101021001010210210100120120101201021010012010210102100101021201021010012010102102100121001021010210012';
+  const yearType = cs => +YEAR_TYPES[cs - 1261] || 0;
+  const yearStarts = {1381: dayNo(2019, 4, 5)}; // อาสาฬหบูชา 16 ก.ค. 2562 ย้อนไป 102 วัน
+  function yearStart(cs){
+    if (cs in yearStarts) return yearStarts[cs];
+    const len = c => [354, 384, 355][yearType(c)];
+    let c = 1381, v = yearStarts[1381];
+    while (c < cs) { v += len(c++); yearStarts[c] = v; }
+    while (c > cs) { v -= len(--c); yearStarts[c] = v; }
+    return v;
   }
-  // เพ็ญเดือน 12 (ลอยกระทง) อยู่ช่วง 31 ต.ค. – 28 พ.ย. คืนค่าเป็นลำดับวัน
-  function loyKrathong(y){
-    for (let i = 0; i < 30; i++){
-      const dt = new Date(Date.UTC(y, 9, 31 + i));
-      const n = tithi(y, dt.getUTCMonth() + 1, dt.getUTCDate());
-      if (n === 15 || n === 16) return dt / 864e5;
+  function thaiDate(y, m, d){
+    const n = dayNo(y, m, d); let cs = y - 638; if (n < yearStart(cs)) cs--;
+    const type = yearType(cs); let off = n - yearStart(cs);
+    for (const [month, days, second] of [[5,29],[6,30],[7,type === 2 ? 30 : 29],[8,30],...(type === 1 ? [[8,30,true]] : []),[9,29],[10,30],[11,29],[12,30],[1,29],[2,30],[3,29],[4,30]]) {
+      if (off < days) return {cs, month, second: !!second, wax: off < 15, kham: off < 15 ? off + 1 : off - 14, holy: off === 7 || off === 14 || off === 22 || off === days - 1};
+      off -= days;
     }
-    return Date.UTC(y, 10, 15) / 864e5;
   }
-  // เดือนไทยและปีนักษัตร (เปลี่ยนปีเมื่อขึ้น 1 ค่ำ เดือน 5) ปีที่มี 13 เดือนถือเป็นเดือน 8 สองหน
-  function thaiLunar(y, m, d){
-    const full = Date.UTC(y, m - 1, d) / 864e5 + 15 - tithi(y, m, d);
-    let from = loyKrathong(y), to;
-    if (full < from - 10) { to = from; from = loyKrathong(y - 1); } else to = loyKrathong(y + 1);
-    const n = Math.round((to - from) / 29.5306), k = Math.round((full - from) / 29.5306);
-    const month = k === 0 ? 12 : (n === 13 && k > 8 ? k - 1 : k);
-    const oldYear = m <= 5 && (month < 5 || month === 12);
-    return { month, animal: mod((oldYear ? y - 1 : y) - 4, 12) };
-  }
+  const lunarText = t => `${t.wax ? 'ขึ้น' : 'แรม'} ${t.kham} ค่ำ เดือน${TMONTH[t.month - 1]}${t.second ? 'หลัง' : ''}`;
+  // เดือนไทยและปีนักษัตร (เปลี่ยนปีเมื่อขึ้น 1 ค่ำ เดือน 5)
+  function thaiLunar(y, m, d){ const t = thaiDate(y, m, d); return {month: t.month, animal: mod(t.cs + 10, 12)}; }
   function autoFillLunar(){
     const bIn = $('#pBirth'), tIn = $('#pTime');
     if (!bIn || !bIn.value) return;
@@ -1898,11 +2113,11 @@ document.addEventListener('DOMContentLoaded', function () {
     $('#whoName').textContent = P.name || 'ดวงของคุณ';
     $('#whoSub').textContent = 'เกิด ' + new Date(y, m - 1, d).toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: 'numeric'}) + (P.time ? ' · ' + P.time + ' น.' : '');
     // แนะนำตามช่วงเวลา: เช้าชวนดูฝัน ปลายปี/ต้นปีชวนดูปีชง
-    const now = new Date(), items = [['graph', '📈 กราฟชีวิต'], ['lucky', '🍀 เลขเด็ด'], ['boost', '🪷 เสริมดวง']];
+    const now = new Date(), items = [['graph', '📈 กราฟชีวิต'], ['pair', '💞 ดวงคู่'], ['cal', '📅 วันดี'], ['lucky', '🍀 เลขเด็ด'], ['boost', '🪷 เสริมดวง'], ['check', '📱 เบอร์มงคล']];
     if (now.getHours() >= 4 && now.getHours() < 11) items.push(['dream', '🌙 เมื่อคืนฝันว่าอะไร']);
     if (now.getMonth() === 11 || now.getMonth() < 2) items.push(['chinese', '🐉 เช็กปีชง']);
     items.push(['seven', '🔢 พื้นดวง'], ['taksa', '🪐 ตรวจชื่อ'], ['tarot', '🃏 ถามไพ่'], ['zodiac', '♈ ราศี']);
-    $('#nextChips').innerHTML = items.slice(0, 8).map(i => `<button type="button" data-goto="${i[0]}">${i[1]}</button>`).join('');
+    $('#nextChips').innerHTML = items.slice(0, 9).map(i => `<button type="button" data-goto="${i[0]}">${i[1]}</button>`).join('');
   }
 
   async function saveGasConfig(){
@@ -1923,7 +2138,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function renderAll(){
-    [renderToday, renderGraph, renderBoost, renderLucky, renderSeven, renderTaksa, renderZodiac, renderNum, renderChinese].forEach(fn => {
+    [renderToday, renderGraph, renderBoost, renderLucky, renderPair, renderCal, renderSeven, renderTaksa, renderZodiac, renderNum, renderChinese].forEach(fn => {
       try { fn(); } catch (e) { console.error(e); }
     });
     syncHome();
@@ -1934,7 +2149,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const tab = e.target.closest('#tabs button[data-tab]');
     if (tab) { showTab(tab.dataset.tab); return; }
     const go = e.target.closest('[data-goto]');
-    if (go) { showTab(go.dataset.goto); return; }
+    if (go) { e.preventDefault(); showTab(go.dataset.goto); return; }
     const histBtn = e.target.closest('[data-load-hist]');
     if (histBtn) {
       const item = HIST[+histBtn.dataset.loadHist];
