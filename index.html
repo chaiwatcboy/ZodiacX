@@ -981,25 +981,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ================= ปฏิทินฤกษ์พรหมประสิทธิ์ ================= */
   // สายหลวงพ่อฤาษี วัดท่าซุง: ดูวันคู่กับค่ำ ใช้ได้ทั้งขึ้นและแรม (ค่ำของแต่ละวัน เริ่มวันอาทิตย์)
-  // ถอดจากปฏิทินวัดท่าซุง 2569 วัดท่าขนุน 2570 และวัดเขาวง 2570 ตรวจครบทุกวันใน tests/check.mjs
+  // ถอดจากปฏิทินวัดท่าซุง 2569-2570 วัดท่าขนุน 2570 และวัดเขาวง 2570 ตรวจครบทุกวันใน tests/check.mjs
   const ROEK = [['อมฤตโชค','★★★',[8,3,9,2,4,1,5],'ดีที่สุด เหมาะกับงานทั่วไปที่อยากให้ราบรื่น'],['มหาสิทธิโชค','★★',[14,12,13,4,7,10,15],'เหมาะกับเรื่องสำคัญที่ต้องการผลเร็ว'],['สิทธิโชค','★',[11,5,14,10,9,11,4],'เหมาะกับงานระยะยาว']];
-  const RICH = [[],[],[13],[2],[],[1,11],[4]]; // มหาเศรษฐีฤกษ์ ตามปฏิทินวัดท่าขนุน
+  const RICH = [[],[],[13],[2],[],[1,11],[4]]; // มหาเศรษฐีฤกษ์ ตามปฏิทินวัดท่าขนุนและวัดเขาวง
+  // คำกำกับฤกษ์ในปฏิทินวัดเขาวง 2570 (วัน-ค่ำ เริ่มวันอาทิตย์ = 0)
+  const ROEK_NOTE = {'0-8':'บารมีแก่กล้า','0-14':'เจ้านายคน','0-11':'เกียรติสูง','2-9':'งานด้านต่างประเทศ','2-13':'ชีวิตหักเหไปในทางดี','2-14':'ฝีมือด้านช่าง','4-9':'ศาสตร์ลึกลับ','5-1':'ให้คุณพิเศษ','5-10':'หาเงินเก่ง ใช้เก่ง','5-11':'มีเงิน ย้ายบ้านบ่อย'};
   // use = ค่ำที่ฉบับนั้นนับเป็นวันฤกษ์ (ไม่ระบุ = ครบทั้งตาราง), bad = วันห้าม
   const EDITION = {
     ts: {n: 'วัดท่าซุง', use: [[8],[3,5,12],[9],[2],[4,7,9],[1,10,11,14],[5]], bad: [12,11,7,5,6,9,8]},
     kn: {n: 'วัดท่าขนุน', bad: [12,11,7,3,6,9,8]},
     kw: {n: 'วัดเขาวง', bad: [12,11,7,5,6,9,8]}
   };
+  // วันที่ปฏิทินวัดท่าซุงวงไว้เองนอกกฎ: อาทิตย์ 15 ค่ำวันอื่นในปี 2569-2570 ไม่ได้วง
+  const TS_MARK = {'2027-2-21': 'ปฏิทินวัดท่าซุง 2570 วงวันนี้เป็นวันฤกษ์ ตรงกับวันมาฆบูชา แต่ไม่อยู่ในตารางฤกษ์ปกติ'};
   // [ชื่อ, วันที่ห้าม, เหตุผล, ข้อแนะนำ]
   const PURPOSE = [['ทั่วไป',[],'',''],['🏪 เปิดร้าน เริ่มงาน',[],'',''],['🚗 ออกรถ',[],'','ออกรถวันพฤหัสบดี ให้เริ่มใช้วันอาทิตย์ หรือสลับกัน'],['🏠 ขึ้นบ้านใหม่',[0],'ห้ามขึ้นบ้านใหม่วันอาทิตย์','นิยมวันศุกร์'],['💍 แต่งงาน',[4,6],'ห้ามแต่งงานวันพฤหัสบดี และควรเลี่ยงวันเสาร์',''],['🙏 ทำบุญ',[],'','ทำบุญได้ทุกวัน รวมทั้งวันห้าม']];
   let calEd = store.getItem('horaCalEd'); if (!EDITION[calEd]) calEd = 'ts';
   function roekOf(dow, t, ed){
     const E = EDITION[ed], use = !E.use || E.use[dow].includes(t.kham), hit = use ? ROEK.find(r => r[2][dow] === t.kham) : null;
     const extra = use && !hit && !!E.use; // วันศุกร์ 14 ค่ำ มีเฉพาะฉบับวัดท่าซุง
-    return {name: hit ? hit[0] : extra ? 'วันฤกษ์' : '', star: hit ? hit[1] : extra ? '●' : '', tip: hit ? hit[3] : extra ? 'ทำการมงคลต่างๆ ได้' : '', rich: ed === 'kn' && RICH[dow].includes(t.kham), ban: E.bad[dow] === t.kham};
+    return {name: hit ? hit[0] : extra ? 'วันฤกษ์' : '', star: hit ? hit[1] : extra ? '●' : '', tip: hit ? hit[3] : extra ? 'ทำการมงคลต่างๆ ได้' : '', note: hit ? ROEK_NOTE[`${dow}-${t.kham}`] || '' : '', rich: ed !== 'ts' && RICH[dow].includes(t.kham), ban: E.bad[dow] === t.kham};
   }
   function dayRule(y, m, d, pi = 0, ed = calEd){
-    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), t = thaiDate(y, m, d), r = roekOf(dow, t, ed), pu = PURPOSE[pi], bad = [];
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), t = thaiDate(y, m, d), r = roekOf(dow, t, ed), pu = PURPOSE[pi], bad = [], mk = ed === 'ts' && TS_MARK[`${y}-${m}-${d}`];
+    if (mk) Object.assign(r, {name: 'วันฤกษ์', star: '●', tip: mk});
     let sat5 = dow === 6 && t.kham === 5, lv = r.star ? r.star === '★★★' ? 'best' : 'good' : 'none';
     if (r.ban) { lv = 'bad'; bad.push(dow === 5 || dow === 6 ? 'วันห้าม (ดิถีพิฆาต) ถือเป็นฤกษ์สร้างโบสถ์โดยเฉพาะ' : 'วันห้าม (ดิถีพิฆาต) ไม่ควรทำการมงคล'); }
     if (sat5) { // ปฏิทินวัดท่าขนุนเตือนเฉพาะเสาร์ขึ้น 5 ค่ำ
@@ -1027,7 +1032,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const mine = roekOf(r.dow, r.t, calEd), say = x => x.ban ? 'วันห้าม' : x.name || 'ไม่ใช่วันฤกษ์';
     const other = Object.keys(EDITION).filter(k => k !== calEd).map(k => [EDITION[k].n, say(roekOf(r.dow, r.t, k))]).filter(x => x[1] !== say(mine));
     return `<p><b>${thDate(y, m, d, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}</b></p><p class="muted">${lunarText(r.t)}${r.t.holy ? ' · ☸ วันพระ' : ''}${r.fest ? ' · ' + r.fest : ''}</p>
-      ${merit ? `<p class="good">${r.t.holy ? 'วันพระ เหมาะทำบุญเป็นพิเศษ' : 'ทำบุญได้ตามปกติ'}</p>` : `<p class="${L[1]}"><b>${r.r.star && r.lv !== 'bad' ? `${r.r.star} ${r.r.name}` : L[0]}</b></p>${r.r.tip && r.lv !== 'bad' ? `<p>${r.r.tip}</p>` : ''}${r.r.rich && r.lv !== 'bad' ? '<p>💰 มหาเศรษฐีฤกษ์</p>' : ''}${r.lv === 'none' ? '<p>ไม่ใช่วันฤกษ์และไม่ใช่วันห้าม</p>' : ''}${r.bad.map(b => `<p class="bad">${b}</p>`).join('')}`}
+      ${merit ? `<p class="good">${r.t.holy ? 'วันพระ เหมาะทำบุญเป็นพิเศษ' : 'ทำบุญได้ตามปกติ'}</p>` : `<p class="${L[1]}"><b>${r.r.star && r.lv !== 'bad' ? `${r.r.star} ${r.r.name}` : L[0]}</b></p>${r.r.tip && r.lv !== 'bad' ? `<p>${r.r.tip}</p>` : ''}${r.r.rich && r.lv !== 'bad' ? '<p>💰 มหาเศรษฐีฤกษ์</p>' : ''}${r.r.note && r.lv !== 'bad' ? `<p>ปฏิทินวัดเขาวงกำกับว่า “${r.r.note}”</p>` : ''}${r.lv === 'none' ? '<p>ไม่ใช่วันฤกษ์และไม่ใช่วันห้าม</p>' : ''}${r.bad.map(b => `<p class="bad">${b}</p>`).join('')}`}
       ${PURPOSE[cal.p][3] ? `<p>💡 ${PURPOSE[cal.p][3]}</p>` : ''}${other.length && !merit ? `<p class="muted">ฉบับอื่นในสายเดียวกัน: ${other.map(x => `${x[0]} ${x[1]}`).join(' · ')}</p>` : ''}`;
   }
   function renderCal(){
@@ -1047,15 +1052,15 @@ document.addEventListener('DOMContentLoaded', function () {
       <div class="card"><div class="cal-head"><button type="button" class="btn ghost small" data-mv="-1" aria-label="เดือนก่อน">‹</button><b>${new Date(cal.y, cal.m - 1, 1).toLocaleDateString('th-TH', {month: 'long', year: 'numeric'})}</b><button type="button" class="btn ghost small" data-mv="1" aria-label="เดือนถัดไป">›</button></div>
         <div class="cal">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x => `<span class="muted">${x}</span>`).join('')}${'<i></i>'.repeat(first)}${Array.from({length: days}, (_, i) => {
           const d = i + 1, r = dayRule(cal.y, cal.m, d, cal.p), today = cal.y === ty && cal.m === tm && d === td;
-          return `<button type="button" data-day="${cal.y}-${cal.m}-${d}" class="${r.lv === 'good' && cal.p === 5 ? 'none' : r.lv}${today ? ' today' : ''}" aria-pressed="${d === cal.d}" aria-label="${thDate(cal.y, cal.m, d)} ${r.lv === 'bad' ? LV.bad[0] : r.r.name || LV[r.lv][0]} ${lunarText(r.t)}${r.t.holy ? ' วันพระ' : ''}"><b>${d}</b><small>${r.t.wax ? 'ข' : 'ร'}${r.t.kham}${r.t.holy ? '☸' : ''}</small><em class="${LV[r.lv][1]}">${markOf(r)}</em></button>`;
+          return `<button type="button" data-day="${cal.y}-${cal.m}-${d}" class="${r.lv === 'good' && cal.p === 5 ? 'none' : r.lv}${today ? ' today' : ''}" aria-pressed="${d === cal.d}" aria-label="${thDate(cal.y, cal.m, d)} ${r.lv === 'bad' ? LV.bad[0] : r.r.name || LV[r.lv][0]} ${lunarText(r.t)}${r.t.holy ? ' วันพระ' : ''}"><b>${d}</b><small>${r.t.wax ? 'ข' : 'ร'}${r.t.kham}${r.t.holy ? '☸' : ''}${r.r.rich && r.lv !== 'bad' && cal.p !== 5 ? '💰' : ''}</small><em class="${LV[r.lv][1]}">${markOf(r)}</em></button>`;
         }).join('')}</div>
-        <p class="muted">★★★ อมฤตโชค · ★★ มหาสิทธิโชค · ★ สิทธิโชค${calEd === 'ts' ? ' · ● วันฤกษ์' : ''} · ✕ ห้าม · ☸ วันพระ · ข = ขึ้น ร = แรม</p>
+        <p class="muted">★★★ อมฤตโชค · ★★ มหาสิทธิโชค · ★ สิทธิโชค${calEd === 'ts' ? ' · ● วันฤกษ์' : ' · 💰 มหาเศรษฐีฤกษ์'} · ✕ ห้าม · ☸ วันพระ · ข = ขึ้น ร = แรม</p>
         <div class="lg-read" id="calRead" role="status">${dayDetail(cal.y, cal.m, cal.d)}</div></div>
       <div class="card"><b>ยึดตามปฏิทินของ</b><div class="chips" id="calE">${Object.entries(EDITION).map(([k, e]) => `<button type="button" data-ed="${k}" aria-pressed="${k === calEd}">${e.n}</button>`).join('')}</div>
-        <p class="muted" style="margin-bottom:0">${{ts: 'ฉบับวัดท่าซุงคัดวันฤกษ์น้อยกว่า และมีวันศุกร์ 14 ค่ำเพิ่ม', kn: 'ฉบับวัดท่าขนุนใช้ครบทั้งตาราง มีมหาเศรษฐีฤกษ์ และห้ามวันพุธ 3 ค่ำแทน 5 ค่ำ', kw: 'ฉบับวัดเขาวงใช้ครบทั้งตาราง และห้ามวันพุธ 5 ค่ำ'}[calEd]}</p></div>
+        <p class="muted" style="margin-bottom:0">${{ts: 'ฉบับวัดท่าซุงคัดวันฤกษ์น้อยกว่า และมีวันศุกร์ 14 ค่ำเพิ่ม', kn: 'ฉบับวัดท่าขนุนใช้ครบทั้งตาราง มีมหาเศรษฐีฤกษ์ และห้ามวันพุธ 3 ค่ำแทน 5 ค่ำ', kw: 'ฉบับวัดเขาวงใช้ครบทั้งตาราง มีมหาเศรษฐีฤกษ์ และห้ามวันพุธ 5 ค่ำ'}[calEd]}</p></div>
       <details class="card"><summary>ตารางฤกษ์และที่มา</summary><div class="tbl-wrap"><table><tr><th>วัน</th>${ROEK.map(r => `<th>${r[0]}</th>`).join('')}<th>ห้าม</th></tr>${DAYS.map((n, i) => `<tr><td>${n}</td>${ROEK.map(r => { const on = !EDITION[calEd].use || EDITION[calEd].use[i].includes(r[2][i]); return `<td${on ? '' : ' class="muted" style="text-decoration:line-through"'}>${r[2][i]}</td>`; }).join('')}<td class="bad">${EDITION[calEd].bad[i]}</td></tr>`).join('')}</table></div>
         <p class="muted">ตัวเลขคือค่ำ ใช้ได้ทั้งข้างขึ้นและข้างแรม ยกเว้นวันเสาร์ 5 ค่ำ (เสาร์ห้า) ใช้เฉพาะพุทธาภิเษก${calEd === 'ts' ? ' เลขที่ขีดทิ้งคือวันที่ปฏิทินวัดท่าซุงไม่ได้ทำเครื่องหมาย และเพิ่มวันศุกร์ 14 ค่ำ' : ''}</p>
-        <p class="muted">ที่มา: ${SRC('https://www.watthasung.com/wat/viewthread.php?tid=3201', 'วัดท่าซุง 2569')} · ${SRC('https://www.watthakhanun.com/calendar/', 'วัดท่าขนุน 2570')} · ${SRC('https://www.tontham.com/post/wan-phra-calendar-2570-phromprasit', 'วัดเขาวง 2570 (อ้างโดยต้นธรรม)')} ตรวจตรงกันทุกวัน · ปีอื่นคำนวณจากกฎเดียวกัน งานสำคัญควรเทียบกับปฏิทินที่วัดประกาศ</p></details>`;
+        <p class="muted">ที่มา: ${SRC('https://www.watthasung.com/wat/viewthread.php?tid=3201', 'วัดท่าซุง 2569')} · ปฏิทินวัดท่าซุง 2570 ครบ 12 เดือน · ${SRC('https://www.watthakhanun.com/calendar/', 'วัดท่าขนุน 2570')} · ปฏิทินวัดเขาวง (ถ้ำนารายณ์) 2570 ครบ 12 เดือน · ปีอื่นคำนวณจากกฎเดียวกัน งานสำคัญควรเทียบกับปฏิทินที่วัดประกาศ</p></details>`;
   }
   on('#calOut', 'click', e => {
     const b = e.target.closest('button'); if (!b) return;
