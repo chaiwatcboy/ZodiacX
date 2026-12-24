@@ -155,6 +155,11 @@ details.card{padding-block:8px}details.card[open]{padding-bottom:18px}
 .cal small{font-size:.76rem;color:var(--muted)}.cal em{font-style:normal;font-size:.72rem;height:1.2em;letter-spacing:-.05em}
 .cal button.best{background:rgba(126,226,168,.2)}.cal button.good{background:rgba(126,226,168,.09)}.cal button.bad{background:rgba(255,138,138,.07);color:var(--text)}
 .cal button.today{border-color:#8ab4ff}.cal button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 1px #fff}
+.pick{border-top:1px solid var(--line);padding:12px 0}.pick p{margin:.2em 0}.pick .btn-row{margin-top:8px;gap:8px}
+.pick .day{font:inherit;font-family:'Prompt',sans-serif;font-size:1.1rem;font-weight:600;background:none;border:0;color:var(--text);padding:4px 0;min-height:44px;cursor:pointer;text-align:left}
+.ask{display:flex;gap:8px;margin:10px 0}.ask .btn{margin:0;white-space:nowrap}
+.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.two input{padding-inline:8px}
+.sheet .btn{margin-top:8px}.sheet .check{margin:10px 0}
 .chips button[aria-pressed=true]{background:var(--gold);color:#2a1650;font-weight:600}
 .nums{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .nb{min-width:92px;flex:1 1 92px;text-align:center;border:1px solid rgba(245,201,106,.45);background:rgba(245,201,106,.08);border-radius:14px;padding:10px 8px}
@@ -183,7 +188,8 @@ main a{color:var(--gold)}
     <button type="button" data-tab="boost">🪷 เสริมดวง<small>ทำอะไรดี ตามดวงของคุณ</small></button>
     <button type="button" data-tab="lucky">🍀 เลขเด็ด<small>เลขดีประจำตัวและงวดนี้</small></button>
     <button type="button" data-tab="pair">💞 ดวงคู่<small>คุณกับอีกคนเข้ากันไหม</small></button>
-    <button type="button" data-tab="cal">📅 ฤกษ์พรหมประสิทธิ์<small>วันดี วันห้าม และวันพระ</small></button>
+    <button type="button" data-tab="cal">📅 ฤกษ์พรหมประสิทธิ์<small>หาวันดี วันห้าม และวันพระ</small></button>
+    <button type="button" data-tab="log">📓 สมุดบันทึกฤกษ์<small>จดวันที่ใช้ และผลที่ได้</small></button>
     <button type="button" data-tab="check">📱 วิเคราะห์เลข<small>เบอร์โทร ทะเบียน ชื่อ</small></button>
     <button type="button" data-tab="tarot">🃏 ไพ่ทาโรต์<small>ถามแล้วเปิดไพ่ 3 ใบ</small></button>
     <button type="button" data-tab="dream">🌙 ทำนายฝัน<small>เล่าฝัน แล้วดูความหมาย</small></button>
@@ -206,6 +212,7 @@ main a{color:var(--gold)}
   <button type="button" data-goto="palm"><span>✋</span>ลายมือ</button>
   <button type="button" id="menuBtn" aria-haspopup="dialog"><span>☰</span>ทั้งหมด</button>
 </div>
+<dialog class="sheet" id="icsSheet" aria-labelledby="icsTitle"><h2 id="icsTitle">เก็บลงปฏิทินมือถือ</h2><div id="icsBody"></div></dialog>
 <div class="toast" id="toast" role="status"><span id="toastText"></span><button type="button" id="toastUndo" hidden>เลิกทำ</button></div>
 
 <main>
@@ -213,14 +220,16 @@ main a{color:var(--gold)}
     <div class="card" id="todayCard"><p class="muted">กำลังโหลด...</p></div>
     <div class="card" id="whoCard" hidden>
       <div class="who"><span>👤</span><div><b id="whoName"></b><div class="muted" id="whoSub"></div></div>
-        <button type="button" class="btn ghost small" id="editBtn">แก้ไข / เปลี่ยนคน</button></div>
+        <button type="button" class="btn ghost small" id="editBtn">แก้ไข</button></div>
+      <div class="chips" id="peopleChips" aria-label="คนในบ้าน"></div>
     </div>
     <div class="card" id="nextCard" hidden>
+      <div id="logSoon"></div>
       <h3 style="margin-top:0">ดูต่อเรื่องไหนดี</h3>
       <div class="chips" id="nextChips"></div>
     </div>
     <div class="card" id="formCard">
-      <h2>ใส่วันเกิด แล้วดูดวงได้เลย</h2>
+      <h2 id="formTitle">ใส่วันเกิด แล้วดูดวงได้เลย</h2>
       <div class="grid">
         <div><label for="pBirth">วันเกิด (ปี ค.ศ.)</label><input type="date" id="pBirth" min="1900-01-01"></div>
         <div><label for="pName">ชื่อ (ไม่ใส่ก็ได้)</label><input id="pName" placeholder="เช่น สมชาย" autocomplete="given-name"></div>
@@ -260,6 +269,7 @@ main a{color:var(--gold)}
   <section id="lucky"><h2>เลขเด็ดของคุณ</h2><div id="luckyOut"></div></section>
   <section id="pair"><h2>ดวงคู่</h2><div id="pairOut"></div></section>
   <section id="cal"><h2>ปฏิทินฤกษ์พรหมประสิทธิ์</h2><div id="calOut"></div></section>
+  <section id="log"><h2>สมุดบันทึกฤกษ์</h2><div id="logOut"></div></section>
   <section id="check"><h2>วิเคราะห์เบอร์ ทะเบียน และชื่อ</h2>
     <div class="card"><label for="chkIn">พิมพ์อะไรก็ได้ แอปแยกให้เอง</label>
       <input id="chkIn" placeholder="เช่น 081 234 5678, 1กข 1234 หรือชื่อ นามสกุล" autocomplete="off">
@@ -489,6 +499,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   try { P = JSON.parse(store.getItem(KEY) || 'null'); } catch (e) { P = null; }
   try { HIST = JSON.parse(store.getItem(HIST_KEY) || '[]'); } catch (e) { HIST = []; }
+  if (!Array.isArray(HIST)) HIST = [];
+  if (P && !HIST.some(h => h.birth === P.birth && (h.name || '') === (P.name || ''))) HIST.unshift(P);
+
+  const LOG_KEY = 'horaLog';
+  let LOG = []; try { LOG = JSON.parse(store.getItem(LOG_KEY) || '[]'); } catch (e) {} if (!Array.isArray(LOG)) LOG = [];
 
   let camStream = null, camFacing = 'environment', palmURL = null, lastBase64 = '';
   let shareReady = false, shareFile = null;
@@ -992,18 +1007,10 @@ document.addEventListener('DOMContentLoaded', function () {
     kn: {n: 'วัดท่าขนุน', bad: [12,11,7,3,6,9,8]},
     kw: {n: 'วัดเขาวง', bad: [12,11,7,5,6,9,8]}
   };
-  // วันที่ปฏิทินวัดท่าซุงวงไว้เองนอกกฎ: อาทิตย์ 15 ค่ำวันอื่นในปี 2569-2570 ไม่ได้วง
-  const TS_MARK = {'2027-2-21': 'ปฏิทินวัดท่าซุง 2570 วงวันนี้เป็นวันฤกษ์ ตรงกับวันมาฆบูชา แต่ไม่อยู่ในตารางฤกษ์ปกติ'};
-  // งานของวัดเขาวง ตามปฏิทินวัด 2570 เป็นกำหนดการของวัด ไม่เกี่ยวกับฤกษ์ (ปีอื่นต้องรอวัดประกาศ)
-  // [เดือน, วันเริ่ม, วันสุดท้าย, เครื่องหมาย, ชื่องาน, คำอธิบาย]
-  const TEMPLE_YEAR = 2027, TEMPLE = [
-    [1,1,1,'🛕','สะเดาะเคราะห์',''],
-    [3,27,27,'🛕','พุทธาภิเษก','ตรงกับวันเสาร์ห้า'], [8,7,7,'🛕','พุทธาภิเษก','ตรงกับวันเสาร์ห้า'], [12,18,18,'🛕','พุทธาภิเษก','ตรงกับวันเสาร์ห้า'],
-    [5,23,25,'🛕','ปริวาสกรรม','การอยู่กรรมของพระสงฆ์'], [5,26,31,'🛕','มานัต','ช่วงต่อจากปริวาสกรรมของพระสงฆ์'], [6,1,1,'🛕','อัพภาน','วันสุดท้ายของการอยู่กรรม'],
-    [10,16,16,'🛕','เทโวโรหณะ','วันรุ่งขึ้นหลังออกพรรษา'], [12,31,31,'🛕','สวดมนต์ข้ามปี',''],
-    ...[[1,9],[2,13],[3,13],[4,10],[5,8],[6,13],[7,10],[8,7],[9,11],[10,9],[11,13],[12,11]].map(([m, d]) => [m,d,d,'📿','สวดพระคาถาเงินล้าน',''])
-  ].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const templeOn = (y, m, d) => y === TEMPLE_YEAR ? TEMPLE.filter(e => e[0] === m && d >= e[1] && d <= e[2]) : [];
+  // ข้อมูลรายปีจากปฏิทินจริงของวัด อยู่ที่ temple/<พ.ศ.>.json เพิ่มปีใหม่ได้โดยเพิ่มไฟล์เดียว
+  // verified = ฉบับที่เทียบครบทุกวันแล้ว, marks = วันที่วัดวงเองนอกกฎ (เดือน-วัน), events = กำหนดการของวัดเขาวง ไม่เกี่ยวกับฤกษ์
+  const TY = {}; // ปี ค.ศ. → {s: 'wait'|'ok'|'none'|'err', verified, marks, events}
+  const templeOn = (y, m, d) => ((TY[y] || {}).events || []).filter(e => e.m === m && d >= e.d && d <= e.to);
   // [ชื่อ, วันที่ห้าม, เหตุผล, ข้อแนะนำ]
   const PURPOSE = [['ทั่วไป',[],'',''],['🏪 เปิดร้าน เริ่มงาน',[],'',''],['🚗 ออกรถ',[],'','ออกรถวันพฤหัสบดี ให้เริ่มใช้วันอาทิตย์ หรือสลับกัน'],['🏠 ขึ้นบ้านใหม่',[0],'ห้ามขึ้นบ้านใหม่วันอาทิตย์','นิยมวันศุกร์'],['💍 แต่งงาน',[4,6],'ห้ามแต่งงานวันพฤหัสบดี และควรเลี่ยงวันเสาร์',''],['🙏 ทำบุญ',[],'','ทำบุญได้ทุกวัน รวมทั้งวันห้าม']];
   let calEd = store.getItem('horaCalEd'); if (!EDITION[calEd]) calEd = 'ts';
@@ -1013,7 +1020,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return {name: hit ? hit[0] : extra ? 'วันฤกษ์' : '', star: hit ? hit[1] : extra ? '●' : '', tip: hit ? hit[3] : extra ? 'ทำการมงคลต่างๆ ได้' : '', note: hit ? ROEK_NOTE[`${dow}-${t.kham}`] || '' : '', rich: ed !== 'ts' && RICH[dow].includes(t.kham), ban: E.bad[dow] === t.kham};
   }
   function dayRule(y, m, d, pi = 0, ed = calEd){
-    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), t = thaiDate(y, m, d), r = roekOf(dow, t, ed), pu = PURPOSE[pi], bad = [], mk = ed === 'ts' && TS_MARK[`${y}-${m}-${d}`];
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), t = thaiDate(y, m, d), r = roekOf(dow, t, ed), pu = PURPOSE[pi], bad = [], mk = (((TY[y] || {}).marks || {})[ed] || {})[`${m}-${d}`];
     if (mk) Object.assign(r, {name: 'วันฤกษ์', star: '●', tip: mk});
     let sat5 = dow === 6 && t.kham === 5, lv = r.star ? r.star === '★★★' ? 'best' : 'good' : 'none';
     if (r.ban) { lv = 'bad'; bad.push(dow === 5 || dow === 6 ? 'วันห้าม (ดิถีพิฆาต) ถือเป็นฤกษ์สร้างโบสถ์โดยเฉพาะ' : 'วันห้าม (ดิถีพิฆาต) ไม่ควรทำการมงคล'); }
@@ -1033,56 +1040,353 @@ document.addEventListener('DOMContentLoaded', function () {
     if (t.month === 8 && (t.second || !a)) return 'วันอาสาฬหบูชา';
     return t.month === 11 ? 'วันออกพรรษา' : t.month === 12 ? 'วันลอยกระทง' : '';
   }
+  /* หาวันดี: ฤกษ์ของวัดมาก่อนเสมอ เรื่องที่ทำและวันเกิดใช้เรียงลำดับเมื่อฤกษ์เท่ากัน */
+  const TK_ROLE = ['บริวาร','อายุ','เดช','ศรี','มูละ','อุตสาหะ','มนตรี','กาลกิณี'];
+  const tkRole = (t, dow) => TK_ROLE[(DAY2T[dow] - t + 8) % 8];
+  const iso = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const isoAdd = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  const ymd = s => s.split('-').map(Number);
+  // o = {from, to, p, dows, people: [{name, t}], avoid}
+  function findDays(o, ed = calEd){
+    const out = [];
+    for (let s = o.from, i = 0; s <= o.to && i < 800; s = isoAdd(s, 1), i++) {
+      const a = ymd(s), r = dayRule(...a, o.p, ed); if (!o.dows.includes(r.dow)) continue;
+      const rank = o.p === 5 ? (r.t.holy ? 3 : 0) : r.lv === 'best' || r.lv === 'good' ? r.r.star === '★★★' ? 3 : r.r.star === '★★' ? 2 : 1 : 0;
+      if (!rank) continue;
+      const roles = o.people.map(x => [x.name, tkRole(x.t, r.dow)]), bad = roles.filter(x => x[1] === 'กาลกิณี'), good = roles.filter(x => ['เดช','ศรี','มนตรี'].includes(x[1]));
+      if (o.avoid && bad.length) continue;
+      const fit = (o.p === 2 && (r.dow === 4 || r.dow === 0)) || (o.p === 3 && r.dow === 5) ? 1 : 0;
+      out.push({s, a, r, rank, bad, good, fit});
+    }
+    return out.sort((x, y) => y.rank - x.rank || y.fit - x.fit || x.bad.length - y.bad.length || y.good.length - x.good.length || (x.s < y.s ? -1 : 1));
+  }
+  // อ่านประโยค เช่น "ออกรถ ก.พ.–มี.ค. เสาร์อาทิตย์" ทำในเครื่องทั้งหมด
+  const ASK_M = [['มกรา','ม','ค'],['กุมภา','ก','พ'],['มีนา','มี','ค'],['เมษา','เม','ย'],['พฤษภา','พ','ค'],['มิถุนา','มิ','ย'],['กรกฎา','ก','ค'],['สิงหา','ส','ค'],['กันยา','ก','ย'],['ตุลา','ต','ค'],['พฤศจิกา','พ','ย'],['ธันวา','ธ','ค']];
+  const ASK_D = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
+  function parseAsk(text, today, names){
+    let s = text.replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c)).trim();
+    const R = {}, [ty, tm] = ymd(today), endOf = (y, m) => iso(y, m, new Date(Date.UTC(y, m, 0)).getUTCDate());
+    if (/ทุกคน|ทั้งบ้าน|ครอบครัว/.test(s)) R.who = names.map((_, i) => i);
+    else { const w = names.map((n, i) => n && n.length > 1 && s.includes(n) ? i : -1).filter(i => i >= 0); if (w.length) R.who = w; }
+    names.filter(n => n && n.length > 1).sort((a, b) => b.length - a.length).forEach(n => { s = s.split(n).join(' '); });
+    const p = [[3, /บ้านใหม่|ขึ้นบ้าน|ย้ายบ้าน|ย้ายเข้า/], [5, /บุญ|ใส่บาตร|ตักบาตร|ไหว้พระ/], [4, /แต่ง|หมั้น/], [2, /รถ|มอไซ|มอเตอร์ไซค์/], [1, /ร้าน|กิจการ|ธุรกิจ|เริ่มงาน|บริษัท/], [3, /บ้าน|คอนโด/]].find(x => x[1].test(s));
+    if (p) R.p = p[0];
+    // เดือน (ชื่อเต็มหรือตัวย่อ) เดือนเดียวหรือเป็นช่วง
+    const hits = [];
+    ASK_M.forEach(([full, a, b], i) => { for (const re of [new RegExp(`${full}(คม|พันธ์|ยน)?`, 'g'), new RegExp(`(^|[^ก-๙.])${a}\\.\\s?${b}\\.?`, 'g'), new RegExp(`(^|[^ก-๙.])${a}${b}(?![ก-๙])`, 'g')]) for (const x of s.matchAll(re)) hits.push([x.index, i + 1, x[0]]); });
+    hits.sort((x, y) => x[0] - y[0]);
+    const be = s.match(/25\d\d/), n = s.match(/(\d+)\s*(วัน|สัปดาห์|อาทิตย์|เดือน)/);
+    if (hits.length) {
+      const m1 = hits[0][1], m2 = hits[hits.length - 1][1], y1 = be ? +be[0] - 543 : m1 < tm && !(m2 >= tm && m1 <= m2) ? ty + 1 : ty;
+      R.from = iso(y1, m1, 1); R.to = endOf(m2 < m1 ? y1 + 1 : y1, m2);
+    } else if (/เดือนหน้า/.test(s)) { const y = tm === 12 ? ty + 1 : ty, m = tm % 12 + 1; R.from = iso(y, m, 1); R.to = endOf(y, m); }
+    else if (/เดือนนี้/.test(s)) { R.from = today; R.to = endOf(ty, tm); }
+    else if (/(สัปดาห์|อาทิตย์)หน้า/.test(s)) { const wd = new Date(today + 'T00:00:00Z').getUTCDay(); R.from = isoAdd(today, (8 - wd) % 7 || 7); R.to = isoAdd(R.from, 6); }
+    else if (/(สัปดาห์|อาทิตย์)นี้/.test(s)) { const wd = new Date(today + 'T00:00:00Z').getUTCDay(); R.from = today; R.to = isoAdd(today, (7 - wd) % 7); }
+    else if (n) { R.from = today; R.to = isoAdd(today, Math.min(730, +n[1] * {'วัน': 1, 'เดือน': 30}[n[2]] || +n[1] * 7)); }
+    else if (be || /ปีหน้า/.test(s)) { const y = be ? +be[0] - 543 : ty + 1; R.from = iso(y, 1, 1); R.to = iso(y, 12, 31); }
+    else if (/ปีนี้/.test(s)) { R.from = today; R.to = iso(ty, 12, 31); }
+    if (R.from && R.from < today) R.from = today;
+    if (R.to && R.to < today) { R.past = true; delete R.from; delete R.to; }
+    // วันในสัปดาห์
+    let w = s; hits.forEach(h => { w = w.split(h[2]).join(' '); });
+    w = w.replace(/(\d+\s*)(สัปดาห์|อาทิตย์)|(สัปดาห์|อาทิตย์)(หน้า|นี้)/g, ' ');
+    const cut = [], D = `(?:วัน)?(${ASK_D.join('|')})`;
+    w = w.replace(new RegExp(`(?:ไม่เอา|ยกเว้น|เว้น|งด|เลี่ยง|ไม่ใช่)\\s*${D}`, 'g'), (_, d) => { cut.push(ASK_D.indexOf(d)); return ' '; });
+    let days = [];
+    if (/จันทร์\s*(-|–|ถึง)\s*ศุกร์|วันธรรมดา|วันทำงาน/.test(w)) days = [1, 2, 3, 4, 5];
+    else { if (/วันหยุด/.test(w)) days = [0, 6]; ASK_D.forEach((d, i) => { if (w.includes(d) && !days.includes(i)) days.push(i); }); }
+    if (days.length || cut.length) R.dows = (days.length ? days : [0, 1, 2, 3, 4, 5, 6]).filter(d => !cut.includes(d)).sort();
+    if (R.dows && !R.dows.length) delete R.dows;
+    return R;
+  }
+  // ไฟล์ปฏิทินมาตรฐาน iCalendar (RFC 5545) เป็นกิจกรรมทั้งวัน · alarm = ชั่วโมงเทียบกับเที่ยงคืนของวันนั้น
+  function icsFile(list, alarm, stamp){
+    const t = s => String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\r?\n/g, '\\n'), day = s => s.replace(/-/g, ''), enc = new TextEncoder();
+    const fold = l => { let out = '', n = 0; for (const c of l) { const b = enc.encode(c).length; if (n + b > 74) { out += '\r\n '; n = 1; } out += c; n += b; } return out; };
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ZodiacX//Horajakkawan//TH', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+    list.forEach(e => {
+      L.push('BEGIN:VEVENT', `UID:${e.id}@zodiacx`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(e.from)}`, `DTEND;VALUE=DATE:${day(isoAdd(e.to || e.from, 1))}`, `SUMMARY:${t(e.title)}`, `DESCRIPTION:${t(e.desc)}`, 'TRANSP:TRANSPARENT');
+      if (alarm !== null) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${t(e.title)}`, `TRIGGER:${alarm < 0 ? '-' : ''}PT${Math.abs(alarm)}H`, 'END:VALARM');
+      L.push('END:VEVENT');
+    });
+    return [...L, 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+  }
+  // ลิงก์ไปวันเดียว: #cal/2027-02-14/เรื่อง/ฉบับ
+  function readLink(hash){
+    const x = String(hash).match(/^#cal\/(\d{4})-(\d\d?)-(\d\d?)(?:\/([0-5]))?(?:\/(ts|kn|kw))?$/); if (!x) return null;
+    const [y, m, d] = [+x[1], +x[2], +x[3]], ok = y >= 1900 && y <= 2075 && m >= 1 && m <= 12 && d >= 1 && d <= new Date(Date.UTC(y, m, 0)).getUTCDate();
+    return ok ? {y, m, d, p: +(x[4] || 0), ed: x[5] || ''} : null;
+  }
   const LV = {best: ['วันฤกษ์','good'], good: ['วันฤกษ์','good'], mix: ['ก้ำกึ่ง','mid'], bad: ['ไม่ควรทำการมงคล','bad'], none: ['วันธรรมดา','muted']};
   const markOf = r => r.lv === 'bad' ? '✕' : cal.p === 5 ? (r.t.holy ? '★★★' : '') : r.r.star;
   let cal = null;
   const thDate = (y, m, d, o = {weekday: 'short', day: 'numeric', month: 'short'}) => new Date(y, m - 1, d).toLocaleDateString('th-TH', o);
+  /* คน ช่วงเวลา และวันที่เลือกไว้ในตัวหาวัน */
+  const RANGE = {30: '30 วัน', 90: '3 เดือน', 180: '6 เดือน', 365: '1 ปี'}, WEEK = {all: ['ทุกวัน', [0,1,2,3,4,5,6]], we: ['เสาร์–อาทิตย์', [0,6]], wd: ['จันทร์–ศุกร์', [1,2,3,4,5]]};
+  const SDAY = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  const pName = i => PURPOSE[i][0].replace(/^\S+ (?=\S)/, m => /[ก-๙]/.test(m) ? m : '');
+  const todayISO = () => { const n = new Date(); return iso(n.getFullYear(), n.getMonth() + 1, n.getDate()); };
+  const whoIdx = () => { if (!cal.who) { const i = HIST.findIndex(h => same(h, P)); cal.who = i < 0 ? [] : [i]; } return cal.who.filter(i => HIST[i]); };
+  const whoList = () => whoIdx().map(i => ({name: whoLabel(HIST[i]), t: info(HIST[i]).t}));
+  const calRange = () => cal.rg === 'x' ? [cal.from || todayISO(), cal.to || isoAdd(cal.from || todayISO(), 90)] : [todayISO(), isoAdd(todayISO(), +cal.rg)];
+  const rangeText = ([a, b]) => { const o = {day: 'numeric', month: 'short', year: '2-digit'}; return `${thDate(...ymd(a), a.slice(0, 4) === b.slice(0, 4) ? {day: 'numeric', month: 'short'} : o)} – ${thDate(...ymd(b), o)}`; };
+  const weekText = () => (Object.values(WEEK).find(w => w[1].join() === cal.dows.join()) || [cal.dows.map(d => SDAY[d]).join(' ')])[0];
+  function tkLines(people, dow){
+    const by = {}; people.forEach(x => { const k = tkRole(x.t, dow); (by[k] = by[k] || []).push(esc(x.name)); });
+    const say = {'กาลกิณี': 'ตำราทักษาให้เลี่ยงเรื่องสำคัญ', 'ศรี': 'หนุนเรื่องเงิน โชค เสน่ห์', 'เดช': 'หนุนการงานและอำนาจ', 'มนตรี': 'ผู้ใหญ่ช่วยหนุน'};
+    return Object.keys(say).filter(k => by[k]).map(k => `วัน${DAYS[dow]}เป็น<span class="${k === 'กาลกิณี' ? 'bad' : 'good'}">${k}</span>ของ ${by[k].join(', ')} (${say[k]})`);
+  }
+  const dayActions = s => `<div class="btn-row"><button type="button" class="btn small" data-ics="${s}">📅 เก็บลงปฏิทิน</button><button type="button" class="btn ghost small" data-send="${s}">📤 ส่งให้คนอื่น</button><button type="button" class="btn ghost small" data-log="${s}">📓 จดไว้</button></div>`;
+  const daysLeft = s => { const n = Math.round((Date.parse(s) - Date.parse(todayISO())) / 864e5); return n === 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : n > 0 ? `อีก ${n} วัน` : `ผ่านมา ${-n} วัน`; };
+  function finderHTML(){
+    const rg = calRange(), who = whoIdx(), list = findDays({from: rg[0], to: rg[1], p: cal.p, dows: cal.dows, people: whoList(), avoid: cal.avoid}), top = list.slice(0, 3), rest = list.slice(3).sort((a, b) => a.s < b.s ? -1 : 1), merit = cal.p === 5;
+    const chip = (attr, on, text) => `<button type="button" ${attr} aria-pressed="${on}">${text}</button>`;
+    return `<div class="card"><b>หาวันดี</b>
+        <form class="ask" id="askForm"><input id="askIn" value="${esc(cal.ask || '')}" placeholder="เช่น ออกรถ ก.พ.–มี.ค. เสาร์อาทิตย์" aria-label="พิมพ์บอกว่าจะทำอะไร ช่วงไหน" enterkeyhint="search" autocomplete="off"><button class="btn">หาวัน</button></form>${cal.msg ? `<p class="mid">${cal.msg}</p>` : ''}
+        <div class="chips" id="calP">${PURPOSE.map((p, i) => chip(`data-p="${i}"`, i === cal.p, p[0])).join('')}</div>
+        <details class="adv" id="calOpt"${cal.opt ? ' open' : ''}><summary><span>${rangeText(rg)} · ${weekText()}${who.length ? ' · ' + who.map(i => esc(whoLabel(HIST[i]))).join(', ') : ''}</span></summary>
+          <p class="muted">ช่วงเวลา</p><div class="chips">${Object.entries(RANGE).map(([k, n]) => chip(`data-rg="${k}"`, cal.rg === k, n)).join('')}</div>
+          <div class="grid two" style="margin-top:10px"><div><label for="calFrom">ตั้งแต่ (ปี ค.ศ.)</label><input type="date" id="calFrom" value="${rg[0]}" min="1900-01-01" max="2075-12-31"></div><div><label for="calTo">ถึง</label><input type="date" id="calTo" value="${rg[1]}" min="${rg[0]}" max="2075-12-31"></div></div>
+          <p class="muted">วันที่สะดวก</p><div class="chips">${Object.entries(WEEK).map(([k, w]) => chip(`data-wk="${k}"`, w[1].join() === cal.dows.join(), w[0])).join('')}</div>
+          <p class="muted">ดูวันเกิดของใครประกอบ</p>${HIST.length ? `<div class="chips">${HIST.map((h, i) => chip(`data-who="${i}"`, who.includes(i), esc(whoLabel(h)))).join('')}</div>${who.length ? `<label class="check" style="margin-top:10px"><input type="checkbox" id="calAvoid"${cal.avoid ? ' checked' : ''}> <span>ตัดวันกาลกิณีของคนที่เลือกออก</span></label>` : ''}` : '<button type="button" class="btn ghost small" data-goto="home">ใส่วันเกิดที่หน้าแรก</button>'}</details>
+        <h3>${top.length ? merit ? 'วันพระที่ใกล้ที่สุด' : `แนะนำ ${top.length} วัน` : 'ไม่พบวันที่ตรงเงื่อนไข'}</h3>
+        ${top.map(x => `<div class="pick"><button type="button" class="day" data-day="${x.a.join('-')}">${thDate(...x.a, {weekday: 'long', day: 'numeric', month: 'short', year: '2-digit'})} <span class="mid">${merit ? '☸' : x.r.r.star}</span></button>
+          <p class="muted">${daysLeft(x.s)} · ${lunarText(x.r.t)}${x.r.fest ? ' · ' + x.r.fest : ''}</p>${merit ? '' : `<p>${x.r.r.name === 'วันฤกษ์' ? '' : x.r.r.name + ' '}${esc(x.r.r.tip)}</p>`}${x.fit ? `<p>${cal.p === 2 ? `ออกรถวัน${DAYS[x.r.dow]} แล้วเริ่มใช้วัน${DAYS[x.r.dow ? 0 : 4]}` : 'วันศุกร์เป็นวันที่นิยมขึ้นบ้านใหม่'}</p>` : ''}${tkLines(whoList(), x.r.dow).map(l => `<p class="muted">🪐 ${l}</p>`).join('')}
+          <div class="btn-row"><button type="button" class="btn small" data-ics="${x.s}">📅 เก็บ</button><button type="button" class="btn ghost small" data-send="${x.s}">📤 ส่ง</button><button type="button" class="btn ghost small" data-log="${x.s}">📓 จด</button></div></div>`).join('')}
+        ${top.length ? '' : `<p>ในช่วงนี้ไม่มี${merit ? 'วันพระ' : 'วันฤกษ์'}ที่ตรงกับที่เลือก</p><button type="button" class="btn small" data-wide="1">ลองดู 6 เดือน ทุกวัน</button>`}
+        ${rest.length ? `<details class="adv"><summary><span>วันอื่นที่ใช้ได้ในช่วงนี้ <span class="muted">· อีก ${rest.length} วัน</span></span></summary><div class="chips">${rest.slice(0, 40).map(x => `<button type="button" data-day="${x.a.join('-')}">${thDate(...x.a)} <span class="mid">${merit ? '☸' : x.r.r.star}</span></button>`).join('')}</div>${rest.length > 40 ? '<p class="muted">แสดง 40 วันแรก</p>' : ''}</details>` : ''}
+        ${PURPOSE[cal.p][3] || PURPOSE[cal.p][2] ? `<p class="muted">💡 ${[PURPOSE[cal.p][2], PURPOSE[cal.p][3]].filter(Boolean).join(' · ')}</p>` : ''}
+        <button type="button" class="btn ghost small" data-ics="many">📅 เก็บหลายวันลงปฏิทินทีเดียว</button></div>`;
+  }
+  function templeSoon(){
+    const t = todayISO(), out = [];
+    Object.keys(TY).map(Number).sort().forEach(y => (TY[y].events || []).forEach(e => { if (iso(y, e.m, e.to) >= t) out.push([y, e]); }));
+    return out;
+  }
+  function yearNote(y){
+    const T = TY[y] || {s: 'none'}, be = y + 543, n = EDITION[calEd].n;
+    if (T.s === 'wait') return 'กำลังโหลดข้อมูลปฏิทินวัด…';
+    if (T.s === 'err') return `โหลดข้อมูลปฏิทินวัดปี ${be} ไม่ได้ อาจขาดงานวัดและวันที่วัดวงเพิ่มเอง <button type="button" class="btn ghost small" data-retry="${y}">ลองใหม่</button>`;
+    const ok = (T.verified || []).includes(calEd);
+    return `${ok ? `✓ ปี ${be} เทียบกับปฏิทินจริงของ${n}แล้วทุกวัน` : `ปี ${be} ยังไม่ได้เทียบกับปฏิทินจริงของ${n} วันฤกษ์คำนวณจากกฎเดียวกัน อาจขาดวันที่วัดวงเพิ่มเอง`}${(T.events || []).length ? '' : ' · ยังไม่มีข้อมูลงานวัดเขาวงของปีนี้'}`;
+  }
+  function loadTemple(y, again){
+    if (TY[y] && !again) return;
+    if (y < 2026 || y > new Date().getFullYear() + 1) { TY[y] = {s: 'none'}; return; }
+    TY[y] = {s: 'wait'};
+    fetch(`temple/${y + 543}.json`).then(r => r.ok ? r.json() : r.status === 404 ? null : Promise.reject(r.status))
+      .then(j => { TY[y] = j ? {...j, s: 'ok'} : {s: 'none'}; }, () => { TY[y] = {s: 'err'}; }).then(() => { renderCal(); });
+  }
+  window.addEventListener('online', () => Object.keys(TY).forEach(y => { if (TY[y].s === 'err') loadTemple(+y, true); }));
   function dayDetail(y, m, d){
     const r = dayRule(y, m, d, cal.p), L = LV[r.lv], merit = cal.p === 5;
     const mine = roekOf(r.dow, r.t, calEd), say = x => x.ban ? 'วันห้าม' : x.name || 'ไม่ใช่วันฤกษ์';
     const other = Object.keys(EDITION).filter(k => k !== calEd).map(k => [EDITION[k].n, say(roekOf(r.dow, r.t, k))]).filter(x => x[1] !== say(mine));
-    return `<p><b>${thDate(y, m, d, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}</b></p><p class="muted">${lunarText(r.t)}${r.t.holy ? ' · ☸ วันพระ' : ''}${r.fest ? ' · ' + r.fest : ''}</p>${templeOn(y, m, d).map(e => `<p>${e[3]} วัดเขาวง (ถ้ำนารายณ์) จ.สระบุรี: ${e[4]}${e[5] ? ` (${e[5]})` : ''}</p>`).join('')}${templeOn(y, m, d).length ? '<p class="muted">กำหนดการของวัด ควรสอบถามเวลากับวัดก่อนไป</p>' : ''}
-      ${merit ? `<p class="good">${r.t.holy ? 'วันพระ เหมาะทำบุญเป็นพิเศษ' : 'ทำบุญได้ตามปกติ'}</p>` : `<p class="${L[1]}"><b>${r.r.star && r.lv !== 'bad' ? `${r.r.star} ${r.r.name}` : L[0]}</b></p>${r.r.tip && r.lv !== 'bad' ? `<p>${r.r.tip}</p>` : ''}${r.r.rich && r.lv !== 'bad' ? '<p>💰 มหาเศรษฐีฤกษ์</p>' : ''}${r.r.note && r.lv !== 'bad' ? `<p>ปฏิทินวัดเขาวงกำกับว่า “${r.r.note}”</p>` : ''}${r.lv === 'none' ? '<p>ไม่ใช่วันฤกษ์และไม่ใช่วันห้าม</p>' : ''}${r.bad.map(b => `<p class="bad">${b}</p>`).join('')}`}
-      ${PURPOSE[cal.p][3] ? `<p>💡 ${PURPOSE[cal.p][3]}</p>` : ''}${other.length && !merit ? `<p class="muted">ฉบับอื่นในสายเดียวกัน: ${other.map(x => `${x[0]} ${x[1]}`).join(' · ')}</p>` : ''}`;
+    return `<p><b>${thDate(y, m, d, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}</b></p><p class="muted">${lunarText(r.t)}${r.t.holy ? ' · ☸ วันพระ' : ''}${r.fest ? ' · ' + r.fest : ''}</p>${templeOn(y, m, d).map(e => `<p>${esc(e.icon)} วัดเขาวง (ถ้ำนารายณ์) จ.สระบุรี: ${esc(e.name)}${e.note ? ` (${esc(e.note)})` : ''}</p>`).join('')}${templeOn(y, m, d).length ? '<p class="muted">กำหนดการของวัด ควรสอบถามเวลากับวัดก่อนไป</p>' : ''}
+      ${merit ? `<p class="good">${r.t.holy ? 'วันพระ เหมาะทำบุญเป็นพิเศษ' : 'ทำบุญได้ตามปกติ'}</p>` : `<p class="${L[1]}"><b>${r.r.star && r.lv !== 'bad' ? `${r.r.star} ${r.r.name}` : L[0]}</b></p>${r.r.tip && r.lv !== 'bad' ? `<p>${esc(r.r.tip)}</p>` : ''}${r.r.rich && r.lv !== 'bad' ? '<p>💰 มหาเศรษฐีฤกษ์</p>' : ''}${r.r.note && r.lv !== 'bad' ? `<p>ปฏิทินวัดเขาวงกำกับว่า “${r.r.note}”</p>` : ''}${r.lv === 'none' ? '<p>ไม่ใช่วันฤกษ์และไม่ใช่วันห้าม</p>' : ''}${r.bad.map(b => `<p class="bad">${b}</p>`).join('')}`}
+      ${PURPOSE[cal.p][3] ? `<p>💡 ${PURPOSE[cal.p][3]}</p>` : ''}${other.length && !merit ? `<p class="muted">ฉบับอื่นในสายเดียวกัน: ${other.map(x => `${x[0]} ${x[1]}`).join(' · ')}</p>` : ''}
+      ${tkLines(whoList(), r.dow).map(x => `<p class="muted">🪐 ${x}</p>`).join('')}${LOG.filter(e => e.d === iso(y, m, d)).map(e => `<p>📓 จดไว้: ${esc(e.what)}</p>`).join('')}
+      ${dayActions(iso(y, m, d))}`;
   }
   function renderCal(){
     const out = $('#calOut'); if (!out) return;
     const now = new Date(), ty = now.getFullYear(), tm = now.getMonth() + 1, td = now.getDate();
     if (!cal) cal = {y: ty, m: tm, d: td, p: 0};
+    if (!cal.rg) Object.assign(cal, {rg: '90', dows: WEEK.all[1], who: cal.who || null, avoid: false});
+    loadTemple(ty); loadTemple(ty + 1); loadTemple(cal.y);
+    // วาดใหม่ทั้งหน้า จึงจำจุดที่กำลังโฟกัสไว้
+    const act = out.contains(document.activeElement) ? document.activeElement : null, key = act && (act.id ? '#' + act.id : (([k, v]) => k ? `[data-${k}="${v}"]` : '')(Object.entries(act.dataset)[0] || []));
     const first = new Date(Date.UTC(cal.y, cal.m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(cal.y, cal.m, 0)).getUTCDate();
     if (cal.d > days) cal.d = days;
-    const best = [];
-    for (let i = 0; i < 120 && best.length < 5; i++) {
-      const x = new Date(ty, tm - 1, td + i), a = [x.getFullYear(), x.getMonth() + 1, x.getDate()], r = dayRule(...a, cal.p);
-      if (cal.p === 5 ? r.t.holy : (r.lv === 'best' || r.lv === 'good') && (cal.p !== 2 || r.dow === 0 || r.dow === 4)) best.push([a, r]);
-    }
-    const soon = TEMPLE.filter(e => new Date(TEMPLE_YEAR, e[0] - 1, e[2]) >= new Date(ty, tm - 1, td)).slice(0, 3);
-    out.innerHTML = `<p class="muted">สายหลวงพ่อฤาษี วัดท่าซุง · ฤกษ์ใช้ได้ตลอดวัน</p><div class="card"><b>จะทำเรื่องอะไร</b><div class="chips" id="calP">${PURPOSE.map((p, i) => `<button type="button" data-p="${i}" aria-pressed="${i === cal.p}">${p[0]}</button>`).join('')}</div>
-        <h3>${cal.p === 5 ? 'วันพระที่ใกล้ที่สุด' : 'วันฤกษ์ที่ใกล้ที่สุด'}</h3>${best.length ? `<div class="chips">${best.map(([a, r]) => `<button type="button" data-day="${a.join('-')}">${thDate(...a)} <span class="mid">${cal.p === 5 ? '☸' : r.r.star}</span></button>`).join('')}</div>` : '<p class="muted">ไม่มีวันฤกษ์ที่ตรงกับเรื่องนี้ใน 120 วัน</p>'}
-        ${soon.length ? `<h3>งานวัดเขาวงที่ใกล้ที่สุด</h3><div class="chips">${soon.map(e => `<button type="button" data-day="${TEMPLE_YEAR}-${e[0]}-${e[1]}">${e[3]} ${e[2] > e[1] ? `${e[1]}–${thDate(TEMPLE_YEAR, e[0], e[2], {day: 'numeric', month: 'short'})}` : thDate(TEMPLE_YEAR, e[0], e[1])} ${e[4]}</button>`).join('')}</div>` : ''}
-        ${PURPOSE[cal.p][3] || PURPOSE[cal.p][2] ? `<p class="muted" style="margin-bottom:0">💡 ${[PURPOSE[cal.p][2], PURPOSE[cal.p][3]].filter(Boolean).join(' · ')}</p>` : ''}</div>
+    const soon = templeSoon().slice(0, 3);
+    out.innerHTML = `<p class="muted">สายหลวงพ่อฤาษี วัดท่าซุง · ฤกษ์ใช้ได้ตลอดวัน</p>${cal.link ? `<div class="card"><b>📩 มีคนส่งวันนี้มาให้</b><p style="margin-bottom:0">${cal.p ? pName(cal.p) + ' · ' : ''}${thDate(cal.link[0], cal.link[1], cal.link[2], {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})} ตามฉบับ${EDITION[calEd].n}</p></div>` : finderHTML()}
       <div class="card"><div class="cal-head"><button type="button" class="btn ghost small" data-mv="-1" aria-label="เดือนก่อน">‹</button><b>${new Date(cal.y, cal.m - 1, 1).toLocaleDateString('th-TH', {month: 'long', year: 'numeric'})}</b><button type="button" class="btn ghost small" data-mv="1" aria-label="เดือนถัดไป">›</button></div>
         <div class="cal">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x => `<span class="muted">${x}</span>`).join('')}${'<i></i>'.repeat(first)}${Array.from({length: days}, (_, i) => {
           const d = i + 1, r = dayRule(cal.y, cal.m, d, cal.p), today = cal.y === ty && cal.m === tm && d === td, ev = templeOn(cal.y, cal.m, d);
-          return `<button type="button" data-day="${cal.y}-${cal.m}-${d}" class="${r.lv === 'good' && cal.p === 5 ? 'none' : r.lv}${today ? ' today' : ''}" aria-pressed="${d === cal.d}" aria-label="${thDate(cal.y, cal.m, d)} ${r.lv === 'bad' ? LV.bad[0] : r.r.name || LV[r.lv][0]} ${lunarText(r.t)}${r.t.holy ? ' วันพระ' : ''}${ev.map(e => ` วัดเขาวง${e[4]}`).join('')}"><b>${d}${ev.length ? `<span style="font-size:${ev.length > 1 ? .5 : .7}em">${ev.map(e => e[3]).join('')}</span>` : ''}</b><small>${r.t.wax ? 'ข' : 'ร'}${r.t.kham}${r.t.holy ? '☸' : ''}${r.r.rich && r.lv !== 'bad' && cal.p !== 5 ? '💰' : ''}</small><em class="${LV[r.lv][1]}">${markOf(r)}</em></button>`;
+          return `<button type="button" data-day="${cal.y}-${cal.m}-${d}" class="${r.lv === 'good' && cal.p === 5 ? 'none' : r.lv}${today ? ' today' : ''}" aria-pressed="${d === cal.d}" aria-label="${thDate(cal.y, cal.m, d)} ${r.lv === 'bad' ? LV.bad[0] : r.r.name || LV[r.lv][0]} ${lunarText(r.t)}${r.t.holy ? ' วันพระ' : ''}${ev.map(e => ` วัดเขาวง${esc(e.name)}`).join('')}"><b>${d}${ev.length ? `<span style="font-size:${ev.length > 1 ? .5 : .7}em">${ev.map(e => esc(e.icon)).join('')}</span>` : ''}</b><small>${r.t.wax ? 'ข' : 'ร'}${r.t.kham}${r.t.holy ? '☸' : ''}${r.r.rich && r.lv !== 'bad' && cal.p !== 5 ? '💰' : ''}</small><em class="${LV[r.lv][1]}">${markOf(r)}</em></button>`;
         }).join('')}</div>
-        <p class="muted">★★★ อมฤตโชค · ★★ มหาสิทธิโชค · ★ สิทธิโชค${calEd === 'ts' ? ' · ● วันฤกษ์' : ' · 💰 มหาเศรษฐีฤกษ์'} · ✕ ห้าม · ☸ วันพระ${cal.y === TEMPLE_YEAR ? ' · 📿 สวดพระคาถาเงินล้าน · 🛕 งานอื่นของวัดเขาวง' : ''} · ข = ขึ้น ร = แรม</p>
+        <p class="muted">★★★ อมฤตโชค · ★★ มหาสิทธิโชค · ★ สิทธิโชค${calEd === 'ts' ? ' · ● วันฤกษ์' : ' · 💰 มหาเศรษฐีฤกษ์'} · ✕ ห้าม · ☸ วันพระ${((TY[cal.y] || {}).events || []).length ? ' · 📿 สวดพระคาถาเงินล้าน · 🛕 งานอื่นของวัดเขาวง' : ''} · ข = ขึ้น ร = แรม</p>
+        <p class="muted">${yearNote(cal.y)}</p>
         <div class="lg-read" id="calRead" role="status">${dayDetail(cal.y, cal.m, cal.d)}</div></div>
+      ${cal.link ? '<button type="button" class="btn" data-find="1" style="margin:0 0 16px">🔎 หาวันดีของคุณเอง</button>' : ''}
+      ${soon.length ? `<div class="card"><b>งานวัดเขาวงที่ใกล้ที่สุด</b><div class="chips">${soon.map(([y, e]) => `<button type="button" data-day="${y}-${e.m}-${e.d}">${esc(e.icon)} ${e.to > e.d ? `${e.d}–${thDate(y, e.m, e.to, {day: 'numeric', month: 'short'})}` : thDate(y, e.m, e.d)} ${esc(e.name)}</button>`).join('')}</div></div>` : ''}
       <div class="card"><b>ยึดตามปฏิทินของ</b><div class="chips" id="calE">${Object.entries(EDITION).map(([k, e]) => `<button type="button" data-ed="${k}" aria-pressed="${k === calEd}">${e.n}</button>`).join('')}</div>
         <p class="muted" style="margin-bottom:0">${{ts: 'ฉบับวัดท่าซุงคัดวันฤกษ์น้อยกว่า และมีวันศุกร์ 14 ค่ำเพิ่ม', kn: 'ฉบับวัดท่าขนุนใช้ครบทั้งตาราง มีมหาเศรษฐีฤกษ์ และห้ามวันพุธ 3 ค่ำแทน 5 ค่ำ', kw: 'ฉบับวัดเขาวงใช้ครบทั้งตาราง มีมหาเศรษฐีฤกษ์ และห้ามวันพุธ 5 ค่ำ'}[calEd]}</p></div>
       <details class="card"><summary>ตารางฤกษ์และที่มา</summary><div class="tbl-wrap"><table><tr><th>วัน</th>${ROEK.map(r => `<th>${r[0]}</th>`).join('')}<th>ห้าม</th></tr>${DAYS.map((n, i) => `<tr><td>${n}</td>${ROEK.map(r => { const on = !EDITION[calEd].use || EDITION[calEd].use[i].includes(r[2][i]); return `<td${on ? '' : ' class="muted" style="text-decoration:line-through"'}>${r[2][i]}</td>`; }).join('')}<td class="bad">${EDITION[calEd].bad[i]}</td></tr>`).join('')}</table></div>
         <p class="muted">ตัวเลขคือค่ำ ใช้ได้ทั้งข้างขึ้นและข้างแรม ยกเว้นวันเสาร์ 5 ค่ำ (เสาร์ห้า) ใช้เฉพาะพุทธาภิเษก${calEd === 'ts' ? ' เลขที่ขีดทิ้งคือวันที่ปฏิทินวัดท่าซุงไม่ได้ทำเครื่องหมาย และเพิ่มวันศุกร์ 14 ค่ำ' : ''}</p>
         <p class="muted">ที่มา: ${SRC('https://www.watthasung.com/wat/viewthread.php?tid=3201', 'วัดท่าซุง 2569')} · ปฏิทินวัดท่าซุง 2570 ครบ 12 เดือน · ${SRC('https://www.watthakhanun.com/calendar/', 'วัดท่าขนุน 2570')} · ปฏิทินวัดเขาวง (ถ้ำนารายณ์) 2570 ครบ 12 เดือน · ปีอื่นคำนวณจากกฎเดียวกัน งานสำคัญควรเทียบกับปฏิทินที่วัดประกาศ</p></details>`;
+    if (key) { const el = out.querySelector(key); if (el) el.focus({preventScroll: true}); }
   }
   on('#calOut', 'click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.p) cal.p = +b.dataset.p;
-    else if (b.dataset.ed) { calEd = b.dataset.ed; try { store.setItem('horaCalEd', calEd); } catch (err) {} }
+    const v = b.dataset; cal.opt = !!($('#calOpt') || {}).open; cal.msg = '';
+    if (v.ics) { openIcs(v.ics); return; }
+    if (v.send) { sendDay(v.send); return; }
+    if (v.log) { addLog(v.log); return; }
+    if (v.goto || b.type === 'submit') return;
+    if (v.p) { cal.p = +v.p; cal.ask = ''; }
+    else if (v.rg) { cal.rg = v.rg; cal.ask = ''; }
+    else if (v.wk) { cal.dows = WEEK[v.wk][1]; cal.ask = ''; }
+    else if (v.who) { const w = whoIdx(), i = +v.who; cal.who = w.includes(i) ? w.filter(x => x !== i) : [...w, i].sort((x, y) => x - y); }
+    else if (v.wide) { cal.rg = '180'; cal.dows = WEEK.all[1]; cal.avoid = false; cal.ask = ''; }
+    else if (v.retry) loadTemple(+v.retry, true);
+    else if (v.find) { cal.link = null; calEd = EDITION[store.getItem('horaCalEd')] ? store.getItem('horaCalEd') : 'ts'; }
+    else if (v.ed) { calEd = b.dataset.ed; try { store.setItem('horaCalEd', calEd); } catch (err) {} }
     else if (b.dataset.mv) { const x = new Date(cal.y, cal.m - 1 + +b.dataset.mv, 1); if (x.getFullYear() < 1900 || x.getFullYear() > 2075) return; cal.y = x.getFullYear(); cal.m = x.getMonth() + 1; cal.d = 1; }
     else if (b.dataset.day) [cal.y, cal.m, cal.d] = b.dataset.day.split('-').map(Number);
     renderCal();
     if (b.dataset.day) { $('#calRead').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
+    if (v.find) scrollTop();
   });
+  on('#calOut', 'change', e => {
+    const id = e.target.id; if (!/^cal(From|To|Avoid)$/.test(id)) return;
+    cal.opt = true; cal.msg = '';
+    if (id === 'calAvoid') cal.avoid = e.target.checked;
+    else {
+      let [a, b] = calRange(); const v = e.target.value; if (!v || v < '1900-01-01' || v > '2075-12-31') return;
+      if (id === 'calFrom') { a = v; if (b < a) b = isoAdd(a, 30); } else { b = v; if (b < a) a = b; }
+      if (b > isoAdd(a, 730)) { b = isoAdd(a, 730); cal.msg = 'ค้นได้ครั้งละไม่เกิน 2 ปี จึงปรับวันสุดท้ายให้'; }
+      Object.assign(cal, {rg: 'x', from: a, to: b, ask: ''});
+    }
+    renderCal();
+  });
+  on('#calOut', 'submit', e => {
+    e.preventDefault(); const text = $('#askIn').value.trim(); if (!text) return;
+    const r = parseAsk(text, todayISO(), HIST.map(h => h.name || '')), got = [];
+    if (r.p !== undefined) { cal.p = r.p; got.push(pName(r.p)); }
+    if (r.from) { Object.assign(cal, {rg: 'x', from: r.from, to: r.to}); got.push(rangeText([r.from, r.to])); }
+    if (r.dows) { cal.dows = r.dows; got.push(weekText()); }
+    if (r.who) { cal.who = r.who; got.push(r.who.map(i => esc(whoLabel(HIST[i]))).join(', ')); }
+    cal.ask = text;
+    cal.msg = r.past ? 'ช่วงเวลานั้นผ่านไปแล้ว ลองบอกช่วงใหม่' : got.length ? `เข้าใจว่า: ${got.join(' · ')}` : 'ยังไม่เข้าใจ ลองบอกเรื่อง เดือน หรือวัน เช่น “แต่งงาน เดือนหน้า วันอาทิตย์”';
+    renderCal(); if (document.activeElement && got.length) document.activeElement.blur();
+  });
+
+  /* ================= เก็บลงปฏิทินมือถือ และส่งต่อ ================= */
+  const REMIND = [['-5', 'เย็นวันก่อน 19:00 น.'], ['7', 'เช้าวันนั้น 07:00 น.'], ['-29', 'ก่อนหน้า 2 วัน 19:00 น.'], ['', 'ไม่ต้องเตือน']];
+  const dayEvent = (s, p) => {
+    const [y, m, d] = ymd(s), r = dayRule(y, m, d, p), n = p ? pName(p) : '';
+    const title = p === 5 ? `${r.t.holy ? '☸ วันพระ' : 'ทำบุญ'}` : r.lv === 'bad' ? `✕ ไม่ควรทำการมงคล${n ? ' · ' + n : ''}` : `${r.r.star ? `${r.r.star} ${r.r.name}` : LV[r.lv][0]}${n ? ' · ' + n : ''}`;
+    return {id: `day-${s}-${p}-${calEd}`, from: s, title, desc: `${lunarText(r.t)}${r.fest ? ' ' + r.fest : ''}\nตามปฏิทินฤกษ์พรหมประสิทธิ์ ฉบับ${EDITION[calEd].n}${dayLink(s, p) ? '\n' + dayLink(s, p) : ''}`};
+  };
+  const dayLink = (s, p) => siteURL() ? `${siteURL()}#cal/${s}/${p}/${calEd}` : '';
+  function saveFile(name, type, text){
+    const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], {type}));
+    a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  }
+  let icsOf = null;
+  function openIcs(s){
+    icsOf = s; const many = s === 'many', rg = calRange(), remind = `<label for="icsAlarm">เตือนเมื่อไร</label><select id="icsAlarm">${REMIND.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>`;
+    if (many) {
+      const c = icsGroups();
+      $('#icsBody').innerHTML = `<p class="muted">ช่วง ${rangeText(rg)}</p>${[['roek', cal.p === 5 ? '' : `วันฤกษ์${cal.p ? ' ' + pName(cal.p) : ''} (${weekText()})`], ['holy', '☸ วันพระ'], ['temple', '🛕 งานวัดเขาวง']].filter(x => x[1]).map(([k, n], i) => `<label class="check"><input type="checkbox" value="${k}"${i === 0 && c[k].length ? ' checked' : ''}${c[k].length ? '' : ' disabled'}> <span>${n} <span class="muted">· ${c[k].length ? c[k].length + ' รายการ' : 'ไม่มีข้อมูลในช่วงนี้'}</span></span></label>`).join('')}${remind}
+        <button type="button" class="btn" data-save="ics" style="width:100%">⬇️ บันทึกไฟล์ปฏิทิน</button><p class="muted">เปิดไฟล์ที่ได้ แล้วเลือกแอปปฏิทินเพื่อเพิ่มทั้งหมด</p>`;
+    } else {
+      const e = dayEvent(s, cal.p), ios = /iPhone|iPad|Macintosh/.test(navigator.userAgent), B = [`<button type="button" class="btn${ios ? ' ghost' : ''}" data-save="google" style="width:100%">เพิ่มใน Google ปฏิทิน</button>`, `<button type="button" class="btn${ios ? '' : ' ghost'}" data-save="ics" style="width:100%">⬇️ ไฟล์ปฏิทิน (iPhone, Outlook)</button>`];
+      $('#icsBody').innerHTML = `<p><b>${thDate(...ymd(s), {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}</b><br>${esc(e.title)}</p>${ios ? remind + B[1] + B[0] : B[0] + '<div style="height:14px"></div>' + remind + B[1]}
+        <p class="muted">เวลาเตือนที่เลือกใช้กับไฟล์ปฏิทิน ส่วน Google จะเตือนตามที่ตั้งไว้ในบัญชีของคุณ</p>`;
+    }
+    $('#icsBody').insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost" data-save="close" style="width:100%">ปิด</button>');
+    $('#icsSheet').showModal();
+  }
+  function icsGroups(){
+    const [from, to] = calRange(), holy = [], temple = [];
+    for (let s = from; s <= to; s = isoAdd(s, 1)) { const t = thaiDate(...ymd(s)); if (t.holy) holy.push({...dayEvent(s, 5), title: `☸ วันพระ ${lunarText(t)}`}); }
+    Object.keys(TY).map(Number).forEach(y => (TY[y].events || []).forEach(e => {
+      const a = iso(y, e.m, e.d), b = iso(y, e.m, e.to);
+      if (b >= from && a <= to) temple.push({id: `temple-${a}-${hash(e.name)}`, from: a, to: b, title: `${e.icon} ${e.name} วัดเขาวง`, desc: `${e.note ? e.note + '\n' : ''}วัดเขาวง (ถ้ำนารายณ์) จ.สระบุรี\nควรสอบถามเวลากับวัดก่อนไป`});
+    }));
+    return {roek: cal.p === 5 ? [] : findDays({from, to, p: cal.p, dows: cal.dows, people: whoList(), avoid: cal.avoid}).map(x => dayEvent(x.s, cal.p)), holy, temple};
+  }
+  on('#icsSheet', 'click', e => {
+    if (e.target === e.currentTarget) { e.currentTarget.close(); return; }
+    const b = e.target.closest('[data-save]'); if (!b) return;
+    if (b.dataset.save === 'google') {
+      const v = dayEvent(icsOf, cal.p), d = s => s.replace(/-/g, '');
+      window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(v.title)}&dates=${d(icsOf)}/${d(isoAdd(icsOf, 1))}&details=${encodeURIComponent(v.desc)}`, '_blank', 'noopener');
+    } else if (b.dataset.save === 'ics') {
+      const g = icsOf === 'many' ? icsGroups() : null, al = $('#icsAlarm').value;
+      const list = g ? [...document.querySelectorAll('#icsBody input:checked')].flatMap(x => g[x.value]) : [dayEvent(icsOf, cal.p)];
+      if (!list.length) { toast('เลือกอย่างน้อยหนึ่งอย่างก่อนนะ'); return; }
+      saveFile(g ? 'roek-calendar.ics' : `roek-${icsOf}.ics`, 'text/calendar;charset=utf-8', icsFile(list, al === '' ? null : +al, new Date().toISOString().replace(/[-:]|\.\d+/g, '')));
+      toast(`บันทึกไฟล์แล้ว ${list.length} รายการ`);
+    }
+    $('#icsSheet').close();
+  });
+  async function sendDay(s){
+    const e = dayEvent(s, cal.p), text = `📅 ${thDate(...ymd(s), {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}\n${e.title}\n${e.desc}`;
+    if (navigator.share) { try { await navigator.share({text}); return; } catch (err) { if (err && err.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); toast('คัดลอกแล้ว วางส่งใน LINE ได้เลย'); } catch (err) { toast('ส่งไม่ได้ ลองจับภาพหน้าจอแทน'); }
+  }
+
+  /* ================= สมุดบันทึกฤกษ์ ================= */
+  // {id, d: วันที่, p: เรื่อง, ed: ฉบับ, s: ฤกษ์ตอนจด, what, r: 'g'|'m'|'b'|'', n: บันทึก}
+  const RES = {g: ['😊 ดี', 'good'], m: ['😐 เฉยๆ', 'mid'], b: ['😟 ไม่ดี', 'bad']};
+  const saveLog = () => { try { store.setItem(LOG_KEY, JSON.stringify(LOG)); } catch (e) { toast('บันทึกไม่ได้ พื้นที่ในเครื่องอาจเต็ม'); } };
+  const logDue = () => LOG.filter(e => !e.r && e.d < todayISO());
+  function addLog(s){
+    const p = cal.p, old = LOG.find(e => e.d === s && e.p === p);
+    if (old) { toast('จดวันนี้ไว้แล้ว'); showTab('log'); return; }
+    const r = dayRule(...ymd(s), p), e = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d: s, p, ed: calEd, s: p === 5 ? r.t.holy ? '☸' : '' : r.lv === 'bad' ? '✕' : r.r.star, what: p ? pName(p) : 'เรื่องสำคัญ', r: '', n: ''};
+    LOG.push(e); saveLog(); logChanged();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    toast(`จด ${thDate(...ymd(s))} แล้ว`, () => { LOG = LOG.filter(x => x.id !== e.id); saveLog(); logChanged(); });
+  }
+  function logChanged(){ renderLog(); renderCal(); syncHome(); }
+  function logSoonHTML(){
+    const t = todayISO(), next = LOG.filter(e => e.d >= t).sort((a, b) => a.d < b.d ? -1 : 1)[0], due = logDue().length;
+    return `${next ? `<p style="margin-top:0">📓 ${daysLeft(next.d)}: <b>${esc(next.what)}</b> <span class="muted">${thDate(...ymd(next.d))}</span> <span class="mid">${esc(next.s)}</span></p>` : ''}${due ? `<button type="button" class="btn small" data-goto="log" style="margin:0 0 12px">📓 จดผลฤกษ์ที่ผ่านมา ${due} วัน</button>` : ''}`;
+  }
+  function renderLog(){
+    const out = $('#logOut'); if (!out) return;
+    const t = todayISO(), next = LOG.filter(e => e.d >= t).sort((a, b) => a.d < b.d ? -1 : 1), past = LOG.filter(e => e.d < t).sort((a, b) => a.d > b.d ? -1 : 1), done = LOG.filter(e => e.r), n = k => done.filter(e => e.r === k).length;
+    const item = e => `<div class="pick" data-id="${esc(e.id)}"><p><b>${thDate(...ymd(e.d), {weekday: 'short', day: 'numeric', month: 'short', year: '2-digit'})}</b> <span class="${e.s === '✕' ? 'bad' : 'mid'}">${esc(e.s) || '–'}</span> <span class="muted">${daysLeft(e.d)} · ${(EDITION[e.ed] || EDITION.ts).n}</span></p>
+        <label for="w${esc(e.id)}">ทำอะไร</label><input id="w${esc(e.id)}" data-f="what" maxlength="120" value="${esc(e.what)}">
+        ${e.d <= t ? `<p class="muted" style="margin-top:10px">ผลเป็นอย่างไร</p><div class="chips" style="margin-top:4px">${Object.entries(RES).map(([k, r]) => `<button type="button" data-r="${k}" aria-pressed="${e.r === k}">${r[0]}</button>`).join('')}</div>` : ''}
+        <label for="n${esc(e.id)}" style="margin-top:10px">บันทึกเพิ่ม</label><textarea id="n${esc(e.id)}" data-f="n" maxlength="2000" style="min-height:64px">${esc(e.n)}</textarea>
+        <div class="btn-row"><button type="button" class="btn ghost small" data-del="1">ลบ</button></div></div>`;
+    const by = ['★★★','★★','★','●','☸','✕',''].map(s => [s, done.filter(e => e.s === s)]).filter(x => x[1].length);
+    out.innerHTML = `${LOG.length ? '' : '<div class="card"><p style="margin-top:0">จดว่าใช้ฤกษ์วันไหน ทำอะไร และผลเป็นอย่างไร พอครบปีจะย้อนดูของตัวเองได้</p><button type="button" class="btn" data-goto="cal">📅 เลือกวันจากปฏิทิน</button><p class="muted" style="margin-bottom:0">ในปฏิทิน กด “📓 จดไว้” ที่วันที่ต้องการ</p></div>'}
+      ${done.length ? `<div class="card"><b>ผลที่จดไว้ ${done.length} ครั้ง</b><p>${Object.entries(RES).map(([k, r]) => `<span class="${r[1]}">${r[0]} ${n(k)}</span>`).join(' · ')}</p>${done.length >= 5 ? `<div class="tbl-wrap"><table><tr><th>ฤกษ์</th>${Object.values(RES).map(r => `<th>${r[0]}</th>`).join('')}</tr>${by.map(([s, l]) => `<tr><td>${s || 'วันธรรมดา'}</td>${Object.keys(RES).map(k => `<td>${l.filter(e => e.r === k).length}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}<p class="muted" style="margin-bottom:0">${done.length < 5 ? `จดผลครบ 5 ครั้งจะแยกให้ดูตามฤกษ์` : 'เป็นบันทึกของคุณเอง จำนวนยังน้อยเกินจะสรุปว่าฤกษ์ไหนได้ผลกว่า'}</p></div>` : ''}
+      ${next.length ? `<div class="card"><b>วันที่จะถึง</b>${next.map(item).join('')}</div>` : ''}${past.length ? `<div class="card"><b>ที่ผ่านมา</b>${past.map(item).join('')}</div>` : ''}
+      <details class="card"><summary>สำรองข้อมูลไว้กันหาย</summary><p class="muted">บันทึกและรายชื่อคนในบ้านอยู่ในเครื่องนี้เท่านั้น ล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องแล้วจะหาย ไฟล์สำรองมีชื่อและวันเกิด ควรเก็บไว้กับตัว</p><div class="btn-row"><button type="button" class="btn small" data-bk="out">⬇️ บันทึกไฟล์สำรอง</button><label class="btn ghost small" for="bkIn">⬆️ นำกลับมา</label><input type="file" id="bkIn" accept=".json,application/json" hidden></div></details>`;
+  }
+  on('#logOut', 'click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.bk) { saveFile(`horajakkawan-${todayISO()}.json`, 'application/json', JSON.stringify({app: 'zodiacx', v: 1, people: HIST, log: LOG}, null, 1)); toast('บันทึกไฟล์สำรองแล้ว'); return; }
+    const box = b.closest('[data-id]'), it = box && LOG.find(x => x.id === box.dataset.id); if (!it) return;
+    if (b.dataset.r) { it.r = it.r === b.dataset.r ? '' : b.dataset.r; saveLog(); logChanged(); const el = out4(it.id, `[data-r="${b.dataset.r}"]`); if (el) el.focus({preventScroll: true}); }
+    else if (b.dataset.del) { const list = LOG.slice(); LOG = LOG.filter(x => x !== it); saveLog(); logChanged(); toast('ลบแล้ว', () => { LOG = list; saveLog(); logChanged(); }); }
+  });
+  const out4 = (id, sel) => { const box = [...document.querySelectorAll('#logOut [data-id]')].find(x => x.dataset.id === id); return box && box.querySelector(sel); };
+  // บันทึกทันทีขณะพิมพ์ โดยไม่วาดหน้าใหม่
+  on('#logOut', 'input', e => {
+    const k = e.target.dataset.f, box = e.target.closest('[data-id]'), it = box && LOG.find(x => x.id === box.dataset.id); if (!it || !k) return;
+    it[k] = e.target.value; saveLog();
+  });
+  on('#logOut', 'change', e => {
+    if (e.target.dataset.f) { renderCal(); syncHome(); return; }
+    if (e.target.id !== 'bkIn' || !e.target.files[0]) return;
+    e.target.files[0].text().then(x => { const n = readBackup(x); toast(n ? `นำกลับมาแล้ว: คน ${n[0]} บันทึก ${n[1]}` : 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป'); });
+    e.target.value = '';
+  });
+  // รวมกับของเดิม ไม่ทับ และรับเฉพาะข้อมูลที่รูปแบบถูกต้อง
+  function readBackup(text){
+    let j; try { j = JSON.parse(text); } catch (e) { return null; } if (!j || j.app !== 'zodiacx') return null;
+    const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', isDay = v => typeof v === 'string' && /^(19|20)\d\d-\d\d-\d\d$/.test(v) && isoAdd(v, 0) === v, int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b; let np = 0, nl = 0;
+    const safe = (v, fn) => { try { return fn(v); } catch (e) { return false; } };
+    (Array.isArray(j.people) ? j.people : []).forEach(h => {
+      if (!h || !safe(h.birth, isDay) || !int(h.month, 1, 12) || !int(h.year, 0, 11)) return;
+      const x = {name: str(h.name, 80), birth: h.birth, time: /^\d\d:\d\d$/.test(h.time) ? h.time : '', month: h.month, year: h.year};
+      if (HIST.length < MAX_PEOPLE && !HIST.some(z => same(z, x))) { HIST.push(x); np++; }
+    });
+    (Array.isArray(j.log) ? j.log : []).forEach(e => {
+      if (!e || !safe(e.d, isDay) || !int(e.p, 0, 5) || !/^[a-z0-9]{4,24}$/.test(e.id) || LOG.some(z => z.id === e.id)) return;
+      LOG.push({id: e.id, d: e.d, p: e.p, ed: EDITION[e.ed] ? e.ed : 'ts', s: ['★★★','★★','★','●','☸','✕'].includes(e.s) ? e.s : '', what: str(e.what, 120), r: RES[e.r] ? e.r : '', n: str(e.n, 2000)}); nl++;
+    });
+    saveHist(); saveLog(); if (!P && HIST[0]) setProfile(HIST[0]); logChanged(); return [np, nl];
+  }
 
   /* ================= วิเคราะห์เบอร์ ทะเบียน ชื่อ ================= */
   const CHAR_NUM = Object.fromEntries(['กดถทภฤาำุ่','ขชงบปเแู้','ฃฅฆฑฒต๋','คธรญษโะัิ','ฉฌณนมหฎฬฮึ','จลวอใ','ศสซีื๊','ยผฝพฟ็','ฏฐไ์ฦ'].flatMap((s, i) => [...s].map(c => [c, i + 1])));
@@ -1985,7 +2289,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ================= ระบบแท็บ ================= */
-  const TABS = ['home','graph','boost','lucky','pair','cal','check','seven','taksa','zodiac','num','chinese','tarot','dream','palm','share','sync'];
+  const TABS = ['home','graph','boost','lucky','pair','cal','log','check','seven','taksa','zodiac','num','chinese','tarot','dream','palm','share','sync'];
   function showTab(id){
     if (TABS.indexOf(id) < 0) id = 'home';
     document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === id));
@@ -2045,33 +2349,39 @@ document.addEventListener('DOMContentLoaded', function () {
     if (ySel) ySel.value = r.animal;
   }
 
+  const MAX_PEOPLE = 12;
+  const same = (a, b) => !!a && !!b && (a.name || '') === (b.name || '') && a.birth === b.birth;
+  const whoLabel = p => p.name || 'เกิด ' + new Date(...(([y, m, d]) => [y, m - 1, d])(p.birth.split('-').map(Number))).toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: '2-digit'});
+  function saveHist(){ try { store.setItem(HIST_KEY, JSON.stringify(HIST)); } catch (e) {} }
   function renderProfileHistory(){
     const wrap = $('#profileHistoryWrap'), list = $('#profileHistoryList');
     if (!wrap || !list) return;
     if (!HIST.length) { wrap.hidden = true; return; }
-    wrap.hidden = false;
+    wrap.hidden = !!P;
     list.innerHTML = HIST.map((item, idx) =>
-      `<button type="button" class="btn ghost small" data-load-hist="${idx}">👤 ${esc(item.name || item.birth)}</button>`
+      `<button type="button" class="btn ghost small" data-load-hist="${idx}">👤 ${esc(whoLabel(item))}</button>`
     ).join('');
   }
 
   function saveProfile(){
     const bIn = $('#pBirth'), nIn = $('#pName'), tIn = $('#pTime'), mSel = $('#pMonth'), ySel = $('#pYear');
     if (!bIn || !bIn.value) { formMsg('เลือกวันเกิดก่อนนะ', 'bad'); return; }
-    P = {
+    const next = {
       name: nIn ? nIn.value.trim() : '',
       birth: bIn.value,
       time: tIn ? tIn.value : '',
       month: mSel ? +mSel.value : 1,
       year: ySel ? +ySel.value : 0
     };
-    try {
-      store.setItem(KEY, JSON.stringify(P));
-      HIST = HIST.filter(x => !(x.name === P.name && x.birth === P.birth));
-      HIST.unshift(P);
-      if (HIST.length > 6) HIST.pop();
-      store.setItem(HIST_KEY, JSON.stringify(HIST));
-    } catch (e) {}
+    // แก้ไข = แทนที่คนเดิม, นอกนั้นเพิ่มเป็นคนใหม่
+    const at = HIST.findIndex(x => same(x, editing === 'edit' && P ? P : next));
+    if (at >= 0) HIST[at] = next;
+    else if (HIST.length >= MAX_PEOPLE) { formMsg(`เก็บได้ ${MAX_PEOPLE} คน ลบคนที่ไม่ใช้แล้วก่อนนะ`, 'bad'); return; }
+    else HIST.push(next);
+    HIST = HIST.filter((x, k) => HIST.findIndex(z => same(z, x)) === k);
+    P = next; if (cal) cal.who = null;
+    try { store.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+    saveHist();
     shareReady = false;
     renderProfileHistory();
     renderAll();
@@ -2106,14 +2416,19 @@ document.addEventListener('DOMContentLoaded', function () {
     advSummary();
   }
   function setProfile(p){
-    P = p; shareReady = false;
+    P = p; shareReady = false; if (cal) cal.who = null;
     try { p ? store.setItem(KEY, JSON.stringify(p)) : store.removeItem(KEY); } catch (e) {}
     fillForm(p); renderAll();
   }
+  // ปุ่มที่สองของฟอร์ม: เพิ่มคน = ยกเลิก, แก้ไข = ลบคนนี้, ยังไม่มีใคร = ล้างช่อง
   function clearProfile(){
-    const old = P;
-    editing = false; setProfile(null); formMsg('');
-    toast('ล้างข้อมูลแล้ว', old ? () => setProfile(old) : null);
+    formMsg('');
+    if (editing === 'add') { editing = false; fillForm(P); syncHome(); return; }
+    if (!P) { fillForm(null); return; }
+    const old = P, list = HIST.slice();
+    HIST = HIST.filter(x => !same(x, old)); saveHist();
+    editing = false; setProfile(HIST[0] || null); renderProfileHistory();
+    toast(`ลบ ${whoLabel(old)} แล้ว`, () => { HIST = list; saveHist(); setProfile(old); renderProfileHistory(); });
   }
 
   /* ================= หน้าแรกแบบเปิดเท่าที่จำเป็น ================= */
@@ -2140,14 +2455,21 @@ document.addEventListener('DOMContentLoaded', function () {
     // ยังไม่มีข้อมูล: ให้ฟอร์มขึ้นก่อน
     const today = $('#todayCard'), home = $('#home');
     if (show) home.prepend($('#formCard')); else home.prepend(today);
+    $('#formTitle').textContent = editing === 'add' ? 'เพิ่มคนในบ้าน' : editing ? `แก้ไขข้อมูล${P && P.name ? 'ของ ' + P.name : ''}` : 'ใส่วันเกิด แล้วดูดวงได้เลย';
+    $('#clearBtn').textContent = editing === 'add' ? 'ยกเลิก' : editing ? 'ลบคนนี้' : 'ล้าง';
+    $('#saveBtn').textContent = editing === 'add' ? 'เพิ่มคนนี้' : editing ? 'บันทึก' : 'ดูดวงของฉัน';
+    renderProfileHistory();
     if (!P) return;
+    $('#peopleChips').innerHTML = (HIST.length > 1 ? HIST.map((h, i) => `<button type="button" data-load-hist="${i}" aria-pressed="${same(h, P)}">${esc(whoLabel(h))}</button>`).join('') : '') + '<button type="button" id="addBtn">➕ เพิ่มคนในบ้าน</button>';
     const [y, m, d] = P.birth.split('-').map(Number);
     $('#whoName').textContent = P.name || 'ดวงของคุณ';
     $('#whoSub').textContent = 'เกิด ' + new Date(y, m - 1, d).toLocaleDateString('th-TH', {day: 'numeric', month: 'short', year: 'numeric'}) + (P.time ? ' · ' + P.time + ' น.' : '');
+    $('#logSoon').innerHTML = logSoonHTML();
     // แนะนำตามช่วงเวลา: เช้าชวนดูฝัน ปลายปี/ต้นปีชวนดูปีชง
     const now = new Date(), items = [['graph', '📈 กราฟชีวิต'], ['pair', '💞 ดวงคู่'], ['cal', '📅 ฤกษ์ดี'], ['lucky', '🍀 เลขเด็ด'], ['boost', '🪷 เสริมดวง'], ['check', '📱 เบอร์มงคล']];
     if (now.getHours() >= 4 && now.getHours() < 11) items.push(['dream', '🌙 เมื่อคืนฝันว่าอะไร']);
     if (now.getMonth() === 11 || now.getMonth() < 2) items.push(['chinese', '🐉 เช็กปีชง']);
+    if (LOG.length) items.unshift(['log', '📓 สมุดบันทึก']);
     items.push(['seven', '🔢 พื้นดวง'], ['taksa', '🪐 ตรวจชื่อ'], ['tarot', '🃏 ถามไพ่'], ['zodiac', '♈ ราศี']);
     $('#nextChips').innerHTML = items.slice(0, 9).map(i => `<button type="button" data-goto="${i[0]}">${i[1]}</button>`).join('');
   }
@@ -2170,7 +2492,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function renderAll(){
-    [renderToday, renderGraph, renderBoost, renderLucky, renderPair, renderCal, renderSeven, renderTaksa, renderZodiac, renderNum, renderChinese].forEach(fn => {
+    [renderToday, renderGraph, renderBoost, renderLucky, renderPair, renderCal, renderLog, renderSeven, renderTaksa, renderZodiac, renderNum, renderChinese].forEach(fn => {
       try { fn(); } catch (e) { console.error(e); }
     });
     syncHome();
@@ -2188,7 +2510,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (item) {
         editing = false;
         setProfile(item);
-        toast(`เปิดดวงของ ${item.name || item.birth} แล้ว`);
+        toast(`เปิดดวงของ ${whoLabel(item)} แล้ว`);
         scrollTop();
       }
       return;
@@ -2213,7 +2535,8 @@ document.addEventListener('DOMContentLoaded', function () {
   on('#pBirth', 'change', autoFillLunar);
   on('#pTime', 'change', autoFillLunar);
   ['#pBirth', '#pTime', '#pMonth', '#pYear'].forEach(s => on(s, 'change', advSummary));
-  on('#editBtn', 'click', () => { editing = true; syncHome(); $('#pBirth').focus(); });
+  on('#editBtn', 'click', () => { editing = 'edit'; fillForm(P); syncHome(); $('#pName').focus(); scrollTop(); });
+  on('#peopleChips', 'click', e => { if (!e.target.closest('#addBtn')) return; editing = 'add'; fillForm(null); syncHome(); $('#pBirth').focus(); scrollTop(); });
   on('#formCard', 'keydown', e => { if (e.key === 'Enter' && e.target.matches('input:not([type=checkbox])')) saveProfile(); });
   on('#menuBtn', 'click', () => $('#menuSheet').showModal());
   on('#menuSheet', 'click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
@@ -2237,7 +2560,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // คีย์ลัดและปัดซ้าย-ขวาเพื่อสลับหน้าหลัก
   const MAIN = ['home', 'tarot', 'dream', 'palm'];
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select') || $('#menuSheet').open) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select') || document.querySelector('dialog[open]')) return;
     if (/^Digit[1-4]$/.test(e.code)) showTab(MAIN[+e.code.slice(5) - 1]);
     else if (e.code === 'KeyM') $('#menuSheet').showModal();
   });
@@ -2293,8 +2616,13 @@ document.addEventListener('DOMContentLoaded', function () {
   if ($('#pBirth')) $('#pBirth').max = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   advSummary();
   renderAll();
-  const initTab = (location.hash || '').slice(1) || 'home';
-  showTab(initTab);
+  function openHash(){
+    const lk = readLink(location.hash);
+    if (lk) { cal = {y: lk.y, m: lk.m, d: lk.d, p: lk.p, link: [lk.y, lk.m, lk.d]}; if (lk.ed) calEd = lk.ed; renderCal(); }
+    showTab(lk ? 'cal' : (location.hash || '').slice(1) || 'home');
+  }
+  openHash();
+  window.addEventListener('hashchange', openHash);
   pingCloud();
 });
 </script>

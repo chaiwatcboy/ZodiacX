@@ -1,6 +1,6 @@
 // ตรวจสูตรเลข 7 ตัว 9 ฐานกับผังที่ตีพิมพ์ โดยใช้โค้ดจริงจาก index.html
 // รัน: node tests/check.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const from = html.indexOf('const r1 ='), to = html.indexOf('const allRows');
 const body = html.slice(from, to);
@@ -61,9 +61,10 @@ const FULL = { // วันขึ้น 15 ค่ำ ตามลำดับเ
 for (const y in FULL) check(`วันเพ็ญ พ.ศ. ${+y + 543}`, days(+y).map(d => [d, L.thaiDate(...d)]).filter(([, t]) => t.wax && t.kham === 15).map(([d, t]) => `${d[2]}/${d[1]}=${t.month}`).join(' '), FULL[y]);
 
 // ฤกษ์พรหมประสิทธิ์: เทียบปฏิทินของวัดทุกวันทั้งปี (มี.ค. = ช่องที่ 3 ฯลฯ คั่นเดือนด้วย |)
-const R = new Function(`const TMONTH = [], store = { getItem: () => null };
+const R = new Function(`const TMONTH = [], DAY2T = [0, 1, 2, 3, 5, 7, 4], store = { getItem: () => null };
   ${part('  // ปฏิทินจันทรคติไทยตามเกณฑ์', '  function autoFillLunar(){').replace(/const mod[^\n]*\n/, '')} const mod = (a, n) => ((a % n) + n) % n;
-  ${part('  // สายหลวงพ่อฤาษี', '  const LV = {best')} return { dayRule, festival, roekOf, thaiDate, templeOn };`)();
+  ${part('  // สายหลวงพ่อฤาษี', '  const LV = {best')} return { dayRule, festival, roekOf, thaiDate, templeOn, TY, findDays, parseAsk, icsFile, readLink };`)();
+for (const f of readdirSync(new URL('../temple/', import.meta.url))) R.TY[parseInt(f) - 543] = JSON.parse(readFileSync(new URL('../temple/' + f, import.meta.url), 'utf8'));
 const pick = (y, f) => Array.from({ length: 12 }, (_, m) => days(y).filter(d => d[1] === m + 1).map(d => [d[2], f(...d)]).filter(x => x[1]).map(x => x[0] + (x[1] === true ? '' : x[1])).join(' ')).join('|');
 const slot = (ed, f) => (y, m, d) => { const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), t = R.thaiDate(y, m, d); return f(R.roekOf(w, t, ed), t, w); };
 const mark = { 'อมฤตโชค': 'A', 'มหาสิทธิโชค': 'M', 'สิทธิโชค': 'S' };
@@ -71,7 +72,7 @@ check('วัดท่าซุง 2569 วันฤกษ์', pick(2026, slot(
 check('วัดท่าซุง 2569 วันห้าม', pick(2026, slot('ts', r => r.ban)), '||10 15 27|13 27|6 7 9||21 26|7 24|2 3 5 16 17 19|||1 6 18');
 check('วัดท่าขนุน 2570', pick(2027, slot('kn', (r, t, w) => (mark[r.name] || '') + (r.rich ? 'R' : '') + (r.ban ? 'X' : '') + (t.holy ? 'p' : ''))), '1p 4X 7p 8AR 14M 15p 18X 22p 25A 28X 30Xp|6Mp 10M 14Ap 21p 24X 25A|1p 2A 3S 7Mp 10X 11A 15p 16A 17S 21M 22p 24AR 27A 30p|2SR 6p 10SR 13X 14p 15S 16M 18X 20S 21p 26S 29p 30X|2S 3M 4MR 5p 10S 13p 14X 16S 17M 18MR 20p 21AR 27M 28p 31X|4p 7A 10X 12Xp 19Mp 23M 27Ap|3p 7M 11Ap 18p 21X 22A 26p 27A 28S|1M 2p 4AR 7A 10p 13SR 17p 21SR 24X 25p 26S 27M 29X 31Sp|4SR 7X 8p 9S 10M 12X 14S 15p 20S 23p 24X 26S 27M 28MR 30p|1AR 7M 8p 11X 15p 18A 21X 23Xp 29p|1A 4X 6Xp 13Mp 17M 21Ap 28p|1X 2A 6p 7A 8S 12M 13p 15AR 18A 21p 24SR 27p 29AR');
 // งานวัดเขาวง 2570 จากภาพปฏิทินของวัด (c = สวดพระคาถาเงินล้าน, t = งานอื่น) และปีอื่นต้องไม่มี
-check('งานวัดเขาวง 2570', pick(2027, (y, m, d) => R.templeOn(y, m, d).map(e => e[3] === '📿' ? 'c' : 't').join('')), '1t 9c|13c|13c 27t|10c|8c 23t 24t 25t 26t 27t 28t 29t 30t 31t|1t 13c|10c|7tc|11c|9c 16t|13c|11c 18t 31t');
+check('งานวัดเขาวง 2570', pick(2027, (y, m, d) => R.templeOn(y, m, d).map(e => e.icon === '📿' ? 'c' : 't').join('')), '1t 9c|13c|13c 27t|10c|8c 23t 24t 25t 26t 27t 28t 29t 30t 31t|1t 13c|10c|7tc|11c|9c 16t|13c|11c 18t 31t');
 check('งานวัดเขาวง ปีอื่น', [2026, 2028].map(y => pick(y, (...a) => R.templeOn(...a).length > 0).replace(/\|/g, '')).join(''), '');
 // วัดเขาวง: อ่านจากภาพปฏิทินของวัดครบ 12 เดือน ('5' = จุดม่วงวันเสาร์ห้า)
 // ภาพต่างจากกฎสองจุด น่าจะพิมพ์คลาด: 2 เม.ย. ไม่มีจุดมหาเศรษฐี (ศุกร์ 11 ค่ำวันอื่นมี) และ 4 ก.ย. พิมพ์สองดาว (เสาร์ 4 ค่ำวันอื่นหนึ่งดาว)
@@ -93,5 +94,50 @@ check('ห้ามแต่งงานวันพฤหัสบดี', days
 const with_ = (y, k) => days(y).filter(d => R.dayRule(...d).fest === k).map(d => `${d[2]}/${d[1]}`).join(' ');
 for (const [n, a, b] of [['วันมาฆบูชา', '3/3', '21/2'], ['วันวิสาขบูชา', '31/5', '20/5'], ['วันอาสาฬหบูชา', '29/7', '18/7'], ['วันเข้าพรรษา', '30/7', '19/7'], ['วันออกพรรษา', '26/10', '15/10'], ['วันลอยกระทง', '24/11', '13/11']]) {
   check(n + ' 2569', with_(2026, n), a); check(n + ' 2570', with_(2027, n), b);
+}
+// ตัวหาวัน: ฤกษ์ต้องมาก่อนวันเกิดเสมอ และตรงเงื่อนไขทุกวัน
+{
+  const base = { from: '2027-02-01', to: '2027-03-31', p: 2, dows: [0, 6], people: [], avoid: false }, L = (o, ed = 'ts') => R.findDays({ ...base, ...o }, ed).map(x => x.s.slice(5)).join(' ');
+  check('หาวัน ออกรถ ก.พ.-มี.ค. เสาร์อาทิตย์ ท่าซุง', L({}), '02-14 02-21');
+  check('หาวัน ขึ้นบ้านใหม่ ไม่มีวันอาทิตย์', String(R.findDays({ ...base, p: 3, dows: [0, 1, 2, 3, 4, 5, 6] }, 'kn').some(x => x.r.dow === 0)), 'false');
+  check('หาวัน แต่งงาน ไม่มีพฤหัส เสาร์', String(R.findDays({ ...base, p: 4, dows: [0, 1, 2, 3, 4, 5, 6] }, 'kw').some(x => [4, 6].includes(x.r.dow))), 'false');
+  check('หาวัน ทำบุญ = วันพระ', L({ p: 5, dows: [0, 1, 2, 3, 4, 5, 6], to: '2027-02-28' }), '02-06 02-14 02-21');
+  // เกิดวันอาทิตย์: วันศุกร์เป็นกาลกิณี ต้องไม่ดันฤกษ์สูงลงไปอยู่ใต้ฤกษ์ต่ำ แต่ตัดออกได้เมื่อเลือก
+  const sun = [{ name: 'ก', t: 0 }], all = { p: 0, dows: [0, 1, 2, 3, 4, 5, 6], people: sun, from: '2027-01-01', to: '2027-12-31' }, r = R.findDays({ ...base, ...all }, 'ts');
+  check('ฤกษ์มาก่อนวันเกิด', String(r.every((x, i) => !i || r[i - 1].rank >= x.rank) && r.some(x => x.bad.length)), 'true');
+  check('ตัดวันกาลกิณี', String(R.findDays({ ...base, ...all, avoid: true }, 'ts').every(x => x.r.dow !== 5)), 'true');
+  check('หาวัน ไม่มีวันห้ามปน', String(['ts', 'kn', 'kw'].every(ed => [0, 1, 2, 3, 4].every(p => R.findDays({ ...base, ...all, p }, ed).every(x => !x.r.r.ban && !(x.r.dow === 6 && x.r.t.kham === 5))))), 'true');
+}
+// อ่านประโยค [ข้อความ, เรื่อง, ช่วง, วันในสัปดาห์, คน] โดยวันนี้ = 24 ธ.ค. 2569 (พฤหัส)
+for (const [s, ...want] of [
+  ['ออกรถ ก.พ.–มี.ค. เสาร์อาทิตย์', 2, '2027-02-01>2027-03-31', '06', ''],
+  ['ออกรถ กพ-มีค เฉพาะเสาร์อาทิตย์', 2, '2027-02-01>2027-03-31', '06', ''],
+  ['แต่งงานเดือนหน้า วันอาทิตย์', 4, '2027-01-01>2027-01-31', '0', ''],
+  ['ขึ้นบ้านใหม่ พฤษภาคม 2570', 3, '2027-05-01>2027-05-31', '', ''],
+  ['เปิดร้านภายใน 2 เดือน ไม่เอาวันจันทร์', 1, '2026-12-24>2027-02-22', '023456', ''],
+  ['ทำบุญอาทิตย์หน้า', 5, '2026-12-28>2027-01-03', '', ''],
+  ['ทำบุญบ้าน ธ.ค.', 5, '2026-12-24>2026-12-31', '', ''],
+  ['ซื้อรถปีหน้า จันทร์ถึงศุกร์', 2, '2027-01-01>2027-12-31', '12345', ''],
+  ['แต่งงาน พ.ย. ถึง ก.พ.', 4, '2027-11-01>2028-02-29', '', ''],
+  ['ออกรถ ธ.ค. - ม.ค.', 2, '2026-12-24>2027-01-31', '', ''],
+  ['ออกรถให้สมคิด', 2, '', '', '0'],
+  ['ขึ้นบ้านใหม่ ๒๕๗๐ ทุกคน', 3, '2027-01-01>2027-12-31', '', '01'],
+  ['ออกรถ ม.ค. 2569', 2, 'past', '', ''],
+  ['สวัสดี', '', '', '', '']
+]) {
+  const r = R.parseAsk(s, '2026-12-24', ['สมคิด', 'จันทร์เพ็ญ']);
+  check('อ่าน "' + s + '"', [r.p ?? '', r.past ? 'past' : r.from ? r.from + '>' + r.to : '', (r.dows || []).join(''), (r.who || []).join('')].join(' | '), want.join(' | '));
+}
+// ไฟล์ปฏิทิน: บรรทัดไม่เกิน 75 ไบต์ จบด้วย CRLF และคลี่กลับได้เหมือนเดิม
+{
+  const title = '★★★ อมฤตโชค · ออกรถ, บ้าน; ทดสอบข้อความภาษาไทยยาวๆ เพื่อให้ต้องพับบรรทัด', f = R.icsFile([{ id: 'x', from: '2027-05-23', to: '2027-05-25', title, desc: 'ก\nข' }], -5, '20261224T000000Z'), un = f.replace(/\r\n /g, '');
+  check('ics ความยาวบรรทัด', String(f.split('\r\n').every(l => Buffer.byteLength(l) <= 75) && !/[^\r]\n/.test(f)), 'true');
+  check('ics เนื้อหา', String(['DTSTART;VALUE=DATE:20270523', 'DTEND;VALUE=DATE:20270526', 'TRIGGER:-PT5H', 'DESCRIPTION:ก\\nข', 'SUMMARY:' + title.replace(/([,;])/g, '\\$1')].every(x => un.split('\r\n').includes(x))), 'true');
+}
+for (const [h, want] of [['#cal/2027-02-14/2/kw', '2027 2 14 2 kw'], ['#cal/2027-2-14', '2027 2 14 0 '], ['#cal/2027-02-30/2/ts', ''], ['#cal/2027-02-14/9/ts', ''], ['#cal', ''], ['#cal/2027-02-14/2/ts<script>', '']]) { const r = R.readLink(h); check('ลิงก์ ' + h, r ? [r.y, r.m, r.d, r.p, r.ed].join(' ') : '', want); }
+// ไฟล์รายปีทุกไฟล์ต้องรูปแบบถูกและวันที่มีจริง
+for (const y in R.TY) {
+  const T = R.TY[y], last = m => new Date(Date.UTC(+y, m, 0)).getUTCDate();
+  check(`temple/${+y + 543}.json`, String(T.year === +y + 543 && T.verified.every(k => ['ts', 'kn', 'kw'].includes(k)) && T.events.every(e => e.m >= 1 && e.m <= 12 && e.d >= 1 && e.to >= e.d && e.to <= last(e.m) && e.name && e.icon)), 'true');
 }
 process.exit(bad ? 1 : 0);

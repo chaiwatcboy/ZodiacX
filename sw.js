@@ -7,6 +7,7 @@ const SHELL_FILES = [
   './',
   'pwa.js',
   'manifest.webmanifest',
+  'temple/2570.json',
   'fonts/fonts.css'
 ];
 const ASSET_FILES = [
@@ -86,6 +87,6 @@ self.addEventListener('fetch', event => {
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   const path = url.pathname.slice(scope.pathname.length);
   if (path === '' || path === 'index.html') event.respondWith(networkFirst(request, './'));
-  else if (SHELL_FILES.includes(path)) event.respondWith(networkFirst(request, path));
+  else if (SHELL_FILES.includes(path) || /^temple\/\d{4}\.json$/.test(path)) event.respondWith(networkFirst(request, path));
   else if (/^(fonts|icons|images)\//.test(path)) event.respondWith(cacheFirst(url.href));
 });
